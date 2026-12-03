@@ -218,7 +218,6 @@
   function read() {
     var g = function (id) { return document.getElementById(id).value.trim(); };
     var d = { title: g('title'), vendor: g('vendor'), category: g('category'), amount: g('amount'), costCenter: g('costCenter'), neededBy: g('neededBy'), justification: g('justification') };
-    if (V24) { d.costCenter = d.costCenter.toUpperCase(); document.getElementById('costCenter').value = d.costCenter; }
     d.amountValue = parseFloat(d.amount.replace(/,/g, ''));
     return d;
   }
@@ -273,17 +272,14 @@
     var r = role(), want = r === 'Manager' ? 'Pending manager' : 'Pending finance', page = document.getElementById('page');
     var rows = requests().filter(function (q) { return q.status === want; });
     page.innerHTML = head('Approvals', 'Approval inbox', 'Waiting for you (' + rows.length + ').',
-      V24 ? '<div class="toolbar"><label for="sortBy">Sort by</label><select id="sortBy" name="sortBy"><option value="id">Request ID</option><option value="waiting">Waiting since</option></select></div>' : '') +
+      '') +
       '<div class="card"><div id="list"></div></div>';
     function draw() {
-      var s = V24 ? document.getElementById('sortBy').value : 'id';
       rows.sort(function (a, b) {
-        if (s === 'waiting') return a.history[a.history.length - 1].at < b.history[b.history.length - 1].at ? -1 : 1;
         return a.id < b.id ? -1 : 1;
       });
       document.getElementById('list').innerHTML = rows.length ? table(rows, true) : empty('Nothing waiting for you.');
     }
-    if (V24) document.getElementById('sortBy').addEventListener('change', draw);
     draw();
   }
 
@@ -335,7 +331,7 @@
       '</div><div style="display:grid;gap:20px">' +
       '<div class="card"><div class="card-head"><h2>Approval route</h2></div><div class="pad"><ol class="route" id="routeSteps">' +
       steps.map(function (s) {
-        return '<li class="' + s[0] + '"><span class="dotc" aria-hidden="true">' + mark[s[0]] + '</span><div><b>' + s[1] + '</b><span>' + s[2] + (V24 && s[3] ? ' · ' + esc(s[3]) : '') + '</span></div></li>';
+        return '<li class="' + s[0] + '"><span class="dotc" aria-hidden="true">' + mark[s[0]] + '</span><div><b>' + s[1] + '</b><span>' + s[2] + '</span></div></li>';
       }).join('') + '</ol></div></div>' +
       '<div class="card"><div class="card-head"><h2>History</h2></div><div class="pad" style="padding-top:8px;padding-bottom:8px"><ul class="history" id="history">' +
       q.history.map(function (x) { return '<li>' + avatar(x.who === 'System' ? 'S Y' : x.who, true) + '<div><b>' + esc(x.action) + '</b><small>' + esc(x.who) + ' · ' + esc(x.role) + ' · ' + x.at + '</small></div></li>'; }).join('') +
