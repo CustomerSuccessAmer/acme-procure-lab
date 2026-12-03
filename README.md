@@ -8,8 +8,7 @@ A fictional purchase request and approval web app, used in a hands-on agentic te
 | --- | --- |
 | `main` | This README, the landing page, the Pages workflow and the participants' source kit |
 | `release/2.3` | The app, release 2.3 |
-| `release/2.3.1` | Release 2.3.1: one line of the approval routing changed. For the facilitator's finale |
-| `release/2.4` | Release 2.4: **Submit** renamed **Send for approval** and moved to the form header. For the facilitator's finale |
+| `release/2.4` | Release 2.4: only the submit button changes (**Send for approval**, id `sendForApproval`, in the form header) and the release label. For the facilitator's finale |
 
 ## Sites
 
@@ -32,7 +31,7 @@ The four documents participants work from, in [`source-kit/`](source-kit/). All 
 
 ## Switching the facilitator's copy
 
-Actions → **Deploy Pages** → **Run workflow** → `demo_release` = 2.3, 2.3.1 or 2.4. From a terminal:
+Actions → **Deploy Pages** → **Run workflow** → `demo_release` = 2.3 or 2.4. From a terminal:
 
 ```
 gh workflow run deploy-pages.yml -R CustomerSuccessAmer/acme-procure-lab -f demo_release=2.4
