@@ -29,6 +29,15 @@ The four documents participants work from, in [`source-kit/`](source-kit/). All 
 | [PROC_user_stories_export.csv](source-kit/PROC_user_stories_export.csv) | User stories PROC-101 to PROC-108 |
 | [Vendor_master_list.csv](source-kit/Vendor_master_list.csv) | Vendors V-1001 to V-1025, three of them blocked |
 
+## Final assets
+
+The finished lab, for anyone who gets stuck or wants to try it or change it on their own, in [`final-assets/`](final-assets/).
+
+| File | What it is |
+| --- | --- |
+| [Test Manager project (.tmh)](https://github.com/CustomerSuccessAmer/acme-procure-lab/raw/main/final-assets/MIGUELTESTUIPATH_miguel-test-uipath-Acme-Procure_2026_12_08_04_42_12_4264.tmh) | Test Manager project export: requirements, test cases and test sets. Import it into Test Manager |
+| [Studio project (.zip)](https://github.com/CustomerSuccessAmer/acme-procure-lab/raw/main/final-assets/miguel-test-uipath-Procure-Tests-net8-2410.zip) | The Studio test automation project: Portable, net8.0, minimum Robot 24.10. Unzip and open it in Studio |
+
 ## Switching the facilitator's copy
 
 Actions → **Deploy Pages** → **Run workflow** → `demo_release` = 2.3 or 2.4. From a terminal:
