@@ -1,0 +1,1516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agentic Testing Lab Guide</title>
+<meta name="description" content="Participant guide for the Agentic Testing hands-on lab: Delegate and Autopilot take the user stories for Acme Procure to an automated Regression run, and report the results.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ UiPath brand tokens (subset of brand-tokens.css) ============ */
+:root{
+  --uip-robotic-orange:#FA4616;--uip-deep-blue:#182126;--uip-agentic-teal:#0BA2B3;--uip-bright-white:#FFFFFF;
+  --uip-bright-blue:#CCF2FF;--uip-dark-blue:#1E6482;--uip-offset-orange:#A32200;--uip-offset-grey:#D9D9D9;
+  --uip-orange-100:#FCC0C5;--uip-orange-600:#CE340B;
+  --uip-teal-200:#A5E2F0;--uip-teal-400:#3CB5C2;--uip-teal-600:#15839A;
+  --uip-blue-300:#A0AAB9;--uip-blue-500:#646E78;--uip-blue-700:#3C464B;--uip-blue-800:#2D373C;
+  --uip-testing-purple:#8B288A;--uip-purple-100:#FFCBFF;
+  --uip-neutral-50:#F6F6F6;--uip-neutral-600:#616161;
+  --uip-font-headline:"Poppins",Arial,"Helvetica Neue",sans-serif;--uip-font-body:"Inter",Arial,"Helvetica Neue",sans-serif;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;--s9:96px;
+  --container:1200px;--px:48px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{font-size:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--uip-bright-white);color:var(--uip-deep-blue);font-family:var(--uip-font-body);font-size:1rem;line-height:1.5;-webkit-font-smoothing:antialiased;font-kerning:normal}
+:focus-visible{outline:2px solid var(--uip-agentic-teal);outline-offset:2px}
+img{max-width:100%}
+
+/* ============ Type ============ */
+h1,h2,h3,h4{font-family:var(--uip-font-headline);margin:0;text-wrap:balance}
+h2{font-weight:700;font-size:1.5rem;line-height:1.15;letter-spacing:-0.035em}
+h3{font-weight:600;font-size:1.0625rem;line-height:1.3;letter-spacing:-0.01em}
+p{margin:0}
+.small{font-size:.875rem}
+.muted{color:var(--uip-neutral-600)}
+.label{font-family:var(--uip-font-headline);font-weight:600;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--uip-neutral-600)}
+.num{font-variant-numeric:tabular-nums}
+.stop::after{content:"";display:inline-block;width:.16em;height:.16em;background:var(--uip-robotic-orange);margin-left:.06em;vertical-align:0}
+a{color:var(--uip-dark-blue);text-decoration:underline;text-underline-offset:.15em}
+code{font-family:ui-monospace,"Cascadia Code",Consolas,"Liberation Mono",monospace;font-size:.875em;background:var(--uip-neutral-50);padding:1px 5px;color:var(--uip-deep-blue);word-break:break-word}
+
+/* ============ chips ============ */
+.chip{display:inline-flex;align-items:center;gap:var(--s2);font-size:.8125rem;font-weight:500;line-height:1.2;padding:var(--s1) var(--s2);color:var(--uip-deep-blue);white-space:nowrap}
+.chip::before{content:"";width:8px;height:8px;flex:none;background:currentColor}
+.chip--agent{background:var(--uip-bright-blue)}.chip--agent::before{background:var(--uip-agentic-teal)}
+.chip--you{background:var(--uip-neutral-50);border:1px solid var(--uip-offset-grey)}.chip--you::before{background:var(--uip-deep-blue)}
+.chip--test{background:var(--uip-purple-100)}.chip--test::before{background:var(--uip-testing-purple)}
+.verify{display:inline-block;font-size:.75rem;font-weight:600;line-height:1.2;padding:2px 6px;color:var(--uip-orange-600);background:var(--uip-orange-100);vertical-align:1px}
+
+/* ============ topbar ============ */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:70;background:var(--uip-bright-white)}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:60;background:var(--uip-bright-white);border-bottom:1px solid var(--uip-offset-grey)}
+.topbar-in{max-width:var(--container);margin:0 auto;padding:var(--s3) var(--s6);display:flex;align-items:center;gap:var(--s4)}
+.topbar .logo{height:26px;width:auto}
+.topbar .crumb{font-size:.8125rem;color:var(--uip-neutral-600);display:none}
+@media(min-width:860px){.topbar .crumb{display:block}}
+.topbar .spacer{flex:1}
+.progress{display:flex;align-items:center;gap:var(--s3);font-size:.8125rem;color:var(--uip-neutral-600)}
+.progress .bar{width:96px;height:6px;background:var(--uip-offset-grey);position:relative}
+.progress .bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--uip-agentic-teal);transition:width .2s}
+@media(max-width:560px){.progress .bar{display:none}}
+
+/* ============ hero ============ */
+.hero{background:var(--uip-deep-blue);color:var(--uip-bright-white);overflow:hidden}
+.hero-in{max-width:var(--container);margin:0 auto;padding:var(--s8) var(--s6) var(--s7)}
+.hero-grid{display:grid;grid-template-columns:1fr auto;gap:var(--s6);align-items:start}
+.hero .eyebrow{font-family:var(--uip-font-headline);font-weight:600;color:var(--uip-robotic-orange);display:flex;align-items:center;gap:var(--s3)}
+.hero .eyebrow i{display:block;width:26px;height:2px;background:currentColor}
+.hero h1{font-weight:700;font-size:clamp(2.25rem,4.2vw,3.375rem);line-height:1.06;letter-spacing:-0.045em;margin:var(--s4) 0 0;max-width:19ch;color:var(--uip-bright-white)}
+.hero .dek{max-width:60ch;color:var(--uip-blue-300);font-size:1.0625rem;line-height:1.6;margin:var(--s4) 0 0}
+.pixels{display:grid;grid-template-columns:repeat(5,var(--px));grid-auto-rows:var(--px);pointer-events:none}
+.pixels i{display:block}
+.pixels .t6{background:var(--uip-teal-600)}.pixels .t4{background:var(--uip-teal-400)}.pixels .t2{background:var(--uip-teal-200)}.pixels .d8{background:var(--uip-blue-800)}
+@media(max-width:1023px){.hero-grid{grid-template-columns:1fr}.pixels{display:none}}
+
+/* ============ shell / TOC ============ */
+.shell{max-width:var(--container);margin:0 auto;padding:0 var(--s6);display:grid;gap:var(--s7);grid-template-columns:1fr}
+@media(min-width:1060px){.shell{grid-template-columns:230px minmax(0,1fr)}}
+@media(max-width:600px){.shell,.topbar-in,.hero-in,.foot-in{padding-left:var(--s4);padding-right:var(--s4)}}
+.toc{display:none}
+@media(min-width:1060px){.toc{display:block;position:sticky;top:58px;padding:var(--s7) 0;align-self:start;max-height:calc(100vh - 58px);overflow-y:auto}}
+.toc .label{margin-bottom:var(--s4)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc a{display:flex;gap:var(--s3);align-items:baseline;padding:6px 0 6px var(--s4);color:var(--uip-blue-500);text-decoration:none;font-size:.875rem;line-height:1.3;border-left:2px solid var(--uip-offset-grey)}
+.toc a span{font-family:ui-monospace,Consolas,monospace;font-size:.75rem;color:var(--uip-neutral-600);font-variant-numeric:tabular-nums;flex:none;width:20px}
+.toc a:hover{color:var(--uip-deep-blue)}
+.toc a.on{color:var(--uip-deep-blue);border-left-color:var(--uip-robotic-orange);font-weight:600}
+.toc a.done span{color:var(--uip-teal-600)}
+.toc a.done span::before{content:"✓"}
+.toc a.done span b{display:none}
+.toc .gap{height:var(--s4)}
+main{padding:var(--s7) 0 var(--s8);min-width:0}
+
+/* ============ intro blocks ============ */
+.draft{display:flex;gap:var(--s4);align-items:flex-start;padding:var(--s4) var(--s5);border:1px solid var(--uip-orange-100);border-left:3px solid var(--uip-orange-600);background:#FFF7F7;margin-bottom:var(--s7)}
+.draft p{font-size:.9375rem;color:var(--uip-deep-blue);max-width:76ch}
+.draft b{font-family:var(--uip-font-headline)}
+.block{padding:0 0 var(--s7);scroll-margin-top:72px}
+.block > .label{color:var(--uip-robotic-orange);margin-bottom:var(--s2)}
+.block h2{margin-bottom:var(--s4)}
+.block > p{color:var(--uip-blue-500);max-width:70ch;margin-bottom:var(--s4)}
+.prereq{list-style:none;margin:0;padding:0;display:grid;gap:0;border:1px solid var(--uip-offset-grey)}
+.prereq > li{display:grid;grid-template-columns:180px 1fr;gap:var(--s4);padding:var(--s4) var(--s5);border-bottom:1px solid var(--uip-offset-grey)}
+.prereq > li:last-child{border-bottom:0}
+.prereq > li > b{font-family:var(--uip-font-headline);font-weight:600;font-size:.9375rem}
+.prereq > li > span{color:var(--uip-blue-500);font-size:.9375rem;min-width:0}
+@media(max-width:700px){.prereq > li{grid-template-columns:1fr;gap:var(--s1)}}
+.idbox{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s4);align-items:center;margin-top:var(--s3)}
+.idout{font-size:.875rem;color:var(--uip-deep-blue)}
+.idout code{font-size:.875rem;font-weight:600}
+.idout.is-set code{background:var(--uip-agentic-teal);color:#000;border-color:var(--uip-agentic-teal)}
+.btn--light{border-color:var(--uip-deep-blue);color:var(--uip-deep-blue);background:var(--uip-bright-white)}
+.dl{display:flex;align-items:center;gap:var(--s2);width:max-content;max-width:100%;margin:var(--s3) 0;padding:var(--s3) var(--s5);min-height:44px;box-sizing:border-box;background:var(--uip-deep-blue);color:var(--uip-bright-white)!important;font-family:var(--uip-font-headline);font-weight:600;font-size:.9375rem;text-decoration:none}
+.dl:hover{background:var(--uip-agentic-teal);color:#000!important}
+.pq-shot{margin:var(--s3) 0 var(--s4)}
+.pq-shot .shot{max-width:560px}
+.pq-shot--sm .shot{max-width:300px}
+.pq-shot--md .shot{max-width:442px}
+.pq-shot--xs .shot{max-width:110px}
+.prereq ol.pq-steps{margin:var(--s3) 0 var(--s3);max-width:none}
+.prereq ol.pq-steps > li{color:var(--uip-deep-blue);padding-bottom:var(--s4)}
+.prereq ol.pq-steps > li:last-child{padding-bottom:0}
+.prereq ol.pq-steps figure{margin-bottom:0}
+/* first-visit ID dialog */
+.iddlg{border:0;padding:0;max-width:min(520px,calc(100vw - 32px));width:100%;background:var(--uip-bright-white);color:var(--uip-deep-blue);box-shadow:0 24px 64px rgba(24,33,38,.35)}
+.iddlg::backdrop{background:rgba(24,33,38,.72)}
+.iddlg-in{padding:var(--s6) var(--s6) var(--s5);border-top:4px solid var(--uip-robotic-orange)}
+.iddlg .label{color:var(--uip-robotic-orange);margin-bottom:var(--s2)}
+.iddlg h2{margin:0 0 var(--s3);font-size:1.5rem}
+.iddlg p{color:var(--uip-blue-500);font-size:.9375rem;line-height:1.5;margin:0 0 var(--s4)}
+.iddlg label{display:block;font-family:var(--uip-font-headline);font-weight:600;font-size:.875rem;margin-bottom:var(--s2)}
+.iddlg input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:var(--s3);border:1px solid var(--uip-blue-300);background:var(--uip-bright-white);color:var(--uip-deep-blue)}
+.iddlg input:focus{outline:2px solid var(--uip-agentic-teal);outline-offset:1px}
+.iddlg .preview{margin:var(--s3) 0 var(--s5);font-size:.875rem;min-height:1.6em}
+.iddlg .preview code{font-weight:600;background:var(--uip-agentic-teal);color:#000;border-color:var(--uip-agentic-teal)}
+.iddlg .preview.bad{color:var(--uip-offset-orange)}
+.iddlg-actions{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);flex-wrap:wrap}
+.iddlg .primary{font-family:var(--uip-font-headline);font-weight:600;font-size:.9375rem;padding:var(--s3) var(--s5);min-height:44px;border:1px solid var(--uip-deep-blue);background:var(--uip-deep-blue);color:var(--uip-bright-white);cursor:pointer}
+.iddlg .primary:disabled{opacity:.4;cursor:not-allowed}
+.iddlg .skip{background:none;border:0;padding:var(--s2) 0;font:inherit;font-size:.8125rem;color:var(--uip-neutral-600);text-decoration:underline;cursor:pointer}
+.iddlg .skip[hidden]{display:none}
+.iddlg .fine{font-size:.8125rem;color:var(--uip-neutral-600);margin:var(--s4) 0 0}
+.kit{margin:var(--s2) 0 0;padding:0;list-style:none;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2)}
+@media(max-width:520px){.kit li{white-space:normal!important;word-break:break-all}}
+.kit{display:block!important}
+.kit li{display:table;margin-top:var(--s2);white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.8125rem;background:var(--uip-neutral-50);border:1px solid var(--uip-offset-grey);padding:2px 8px;color:var(--uip-deep-blue)}
+
+.rules{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--uip-offset-grey);margin:var(--s5) 0}
+@media(max-width:820px){.rules{grid-template-columns:1fr 1fr}}
+.rules div{padding:var(--s4) var(--s5);border-right:1px solid var(--uip-offset-grey)}
+.rules div:last-child{border-right:0}
+@media(max-width:820px){.rules div:nth-child(2){border-right:0}.rules div:nth-child(-n+2){border-bottom:1px solid var(--uip-offset-grey)}}
+.rules .amt{font-family:var(--uip-font-headline);font-weight:700;font-size:1.125rem;letter-spacing:-0.02em}
+.rules .out{color:var(--uip-blue-500);font-size:.875rem;margin-top:var(--s1)}
+.rules .hl .amt{color:var(--uip-robotic-orange)}
+
+.loop{display:grid;grid-template-columns:1fr;border:1px solid var(--uip-offset-grey);background:var(--uip-neutral-50)}
+@media(min-width:820px){.loop{grid-template-columns:repeat(5,1fr)}}
+.loop .node{padding:var(--s4);border-bottom:1px solid var(--uip-offset-grey)}
+@media(min-width:820px){.loop .node{border-bottom:0;border-right:1px solid var(--uip-offset-grey)}.loop .node:last-child{border-right:0}}
+.loop .node b{display:inline-block;font-family:ui-monospace,Consolas,monospace;font-size:.6875rem;color:var(--uip-robotic-orange);border:1px solid var(--uip-robotic-orange);padding:.05rem .35rem}
+.loop .node p{font-size:.875rem;color:var(--uip-deep-blue);line-height:1.35;margin-top:var(--s2)}
+.loop .node .who{font-size:.75rem;color:var(--uip-neutral-600);margin-top:var(--s1)}
+
+/* ============ stage (one lab section) ============ */
+.stage{position:relative;padding:var(--s7) 0 0;scroll-margin-top:58px}
+@media(min-width:760px){
+  .stage{padding-left:var(--s8)}
+  .stage::before{content:"";position:absolute;left:19px;top:var(--s7);bottom:0;width:2px;background:repeating-linear-gradient(to bottom,var(--uip-offset-grey) 0 10px,transparent 10px 20px)}
+  .stage.last::before{display:none}
+}
+.stage-num{position:absolute;left:0;top:var(--s7);width:40px;height:40px;display:none;place-items:center;background:var(--uip-deep-blue);color:var(--uip-bright-white);font-family:ui-monospace,Consolas,monospace;font-weight:600;font-size:.9375rem;z-index:1}
+.stage.is-done .stage-num{background:var(--uip-agentic-teal);color:#000}
+@media(min-width:760px){.stage-num{display:grid}}
+.stage-head{border-bottom:2px solid var(--uip-deep-blue);padding-bottom:var(--s3);margin-bottom:var(--s5)}
+.stage-head .label{color:var(--uip-robotic-orange)}
+.stage-head h2{margin:var(--s2) 0 0}
+.meta{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin-top:var(--s3)}
+.where{display:inline-flex;align-items:center;gap:var(--s2);font-family:ui-monospace,Consolas,monospace;font-size:.75rem;color:var(--uip-blue-500);background:var(--uip-neutral-50);border:1px solid var(--uip-offset-grey);padding:.2rem .55rem;max-width:100%;overflow-x:auto;white-space:nowrap}
+.where::before{content:"";width:6px;height:6px;background:var(--uip-blue-500);flex:none}
+.goal{font-size:1.0625rem;line-height:1.55;max-width:68ch;margin-bottom:var(--s5)}
+.goal b{font-family:var(--uip-font-headline);font-weight:600}
+.stage > p{color:var(--uip-blue-500);max-width:70ch;margin-bottom:var(--s4)}
+.stage h3{margin:var(--s6) 0 var(--s3)}
+.way{display:flex;align-items:baseline;gap:var(--s3);margin:var(--s6) 0 var(--s4);padding-bottom:var(--s2);border-bottom:1px solid var(--uip-offset-grey);max-width:72ch}
+.way .way-n{font-family:var(--uip-font-headline);font-weight:600;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--uip-robotic-orange);flex:none}
+.stage .way h3{margin:0;font-size:1.25rem}
+
+ol.steps{list-style:none;counter-reset:st;margin:0 0 var(--s5);padding:0;max-width:72ch}
+ol.steps > li{counter-increment:st;position:relative;padding:0 0 var(--s4) 40px}
+ol.steps > li::before{content:counter(st);position:absolute;left:0;top:1px;width:24px;height:24px;display:grid;place-items:center;font-family:ui-monospace,Consolas,monospace;font-size:.75rem;font-weight:600;border:1px solid var(--uip-deep-blue);color:var(--uip-deep-blue)}
+ol.steps > li b{font-weight:600}
+ol.steps ul{margin:var(--s2) 0 0;padding-left:var(--s5)}
+ol.steps ul li{margin-bottom:var(--s1);color:var(--uip-deep-blue)}
+ol.steps .code{margin-top:var(--s3)}
+ol.steps ul.sub{list-style:none;margin:var(--s2) 0 var(--s2);padding:0}
+ol.steps ul.sub > li{position:relative;padding-left:18px;margin:0 0 6px;color:var(--uip-neutral-600);line-height:1.5}
+ol.steps ul.sub > li::before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--uip-robotic-orange)}
+ol.steps .tm{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;font-size:.75rem;font-weight:600;line-height:1.6;color:var(--uip-neutral-600);background:var(--uip-neutral-50);border:1px solid rgba(97,97,97,.25);vertical-align:1px;white-space:nowrap}
+
+
+.code{position:relative;margin:0 0 var(--s4);background:var(--uip-deep-blue)}
+.code .bar{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);padding:var(--s2) var(--s2) var(--s2) var(--s4);border-bottom:1px solid var(--uip-blue-700);font-size:.75rem;font-weight:600;letter-spacing:.04em;color:var(--uip-blue-300)}
+.code pre{margin:0;padding:var(--s4);font-family:ui-monospace,"Cascadia Code",Consolas,"Liberation Mono",monospace;font-size:.8125rem;line-height:1.65;color:var(--uip-bright-blue);white-space:pre-wrap;word-break:break-word}
+.code pre .ph,.code pre .phk{color:var(--uip-robotic-orange)}
+.btn{font-family:var(--uip-font-headline);font-weight:600;font-size:.75rem;letter-spacing:-0.01em;line-height:1;padding:var(--s2) var(--s3);border:1px solid var(--uip-blue-700);background:transparent;color:var(--uip-blue-300);cursor:pointer}
+.btn:hover,.btn.ok{background:var(--uip-agentic-teal);border-color:var(--uip-agentic-teal);color:#000}
+
+figure{margin:var(--s2) 0 var(--s5)}
+.shot{border:1px solid var(--uip-offset-grey);background:var(--uip-bright-white)}
+.shot img{display:block;width:100%;height:auto;cursor:zoom-in}
+.shot--todo{min-height:128px;display:grid;place-items:center;background:var(--uip-neutral-50);border:1px dashed var(--uip-blue-300);text-align:center;padding:var(--s4)}
+.shot--todo .label{display:block;margin-bottom:var(--s2)}
+.shot--todo code{background:transparent;font-size:.8125rem;color:var(--uip-blue-500)}
+figcaption{display:flex;gap:var(--s3);align-items:flex-start;margin-top:var(--s2);font-size:.8125rem;color:var(--uip-neutral-600);line-height:1.45;max-width:72ch}
+figcaption b{font-family:var(--uip-font-headline);text-transform:uppercase;letter-spacing:.06em;color:var(--uip-deep-blue);flex:none;font-weight:600;font-size:.75rem;padding-top:.1rem}
+
+.note{margin:var(--s5) 0;padding:var(--s4) var(--s5);border:1px solid var(--uip-offset-grey);border-left:3px solid var(--uip-agentic-teal);background:var(--uip-bright-blue)}
+.note .label{display:block;color:var(--uip-teal-600);margin-bottom:var(--s2)}
+.note p{color:var(--uip-deep-blue);max-width:66ch}
+.note p+p,.note p+figure,.note figure+p{margin-top:var(--s3)}
+.note figure{margin-bottom:0}
+.note .shot--todo{background:var(--uip-bright-white);min-height:112px}
+.note .tw{background:var(--uip-bright-white);margin:var(--s3) 0}
+.note ul.checks{list-style:none;margin:var(--s2) 0 var(--s3);padding:0;max-width:66ch}
+.note ul.checks > li{position:relative;padding-left:18px;margin:0 0 6px;color:var(--uip-deep-blue);line-height:1.5}
+.note ul.checks > li::before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--uip-agentic-teal)}
+.note--alt{border-left-color:var(--uip-blue-500);background:var(--uip-neutral-50)}
+.note--alt .label{color:var(--uip-blue-500)}
+.note--why{border-left-color:var(--uip-robotic-orange);background:var(--uip-orange-100);border-color:var(--uip-orange-100)}
+.note--why .label{color:var(--uip-offset-orange)}
+.override{display:flex;gap:var(--s3);align-items:flex-start;margin:var(--s4) 0 0;padding:var(--s3) var(--s4);background:var(--uip-orange-100);border:1px solid var(--uip-robotic-orange);border-bottom:0}
+.override .ov-i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--uip-robotic-orange);color:var(--uip-bright-white);font-family:var(--uip-font-headline);font-weight:700;font-size:.8125rem;line-height:1}
+.override p{margin:0;color:var(--uip-deep-blue);font-size:.875rem;line-height:1.5;max-width:66ch}
+.override p b{font-family:var(--uip-font-headline);font-weight:600}
+ol.steps .override + .code,.override + .code{margin-top:0;border:1px solid var(--uip-robotic-orange);border-top:3px solid var(--uip-robotic-orange)}
+.note--why p{font-family:var(--uip-font-headline);font-weight:600;font-size:1.0625rem;letter-spacing:-0.015em}
+
+.tw{overflow-x:auto;margin:0 0 var(--s5);border:1px solid var(--uip-offset-grey)}
+table{border-collapse:collapse;width:100%;font-size:.875rem}
+th,td{text-align:left;padding:var(--s3) var(--s4);border-bottom:1px solid var(--uip-offset-grey);vertical-align:top}
+thead th{background:var(--uip-neutral-50);color:var(--uip-neutral-600);font-family:var(--uip-font-headline);font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:.75rem;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+
+.done-row{display:flex;justify-content:flex-end;padding:var(--s2) 0 0}
+.done-btn{font-family:var(--uip-font-headline);font-weight:600;font-size:.875rem;letter-spacing:-0.02em;line-height:1;padding:var(--s3) var(--s4);border:1px solid var(--uip-deep-blue);background:var(--uip-bright-white);color:var(--uip-deep-blue);cursor:pointer;min-height:44px}
+.done-btn:hover{background:var(--uip-neutral-50)}
+.done-btn[aria-pressed="true"]{background:var(--uip-agentic-teal);border-color:var(--uip-agentic-teal);color:#000}
+
+/* extras */
+.extras{margin-top:var(--s8);border-top:2px solid var(--uip-deep-blue);padding-top:var(--s6);scroll-margin-top:58px}
+.extras > .label{color:var(--uip-robotic-orange);margin-bottom:var(--s2)}
+.extras > p{color:var(--uip-blue-500);max-width:70ch;margin:var(--s3) 0 0}
+.extras .stage{padding-left:0}
+.extras .stage::before{display:none}
+.extras .stage-num{display:none}
+
+
+/* footer */
+.foot{border-top:1px solid var(--uip-offset-grey);margin-top:var(--s7)}
+.foot-in{max-width:var(--container);margin:0 auto;padding:var(--s5) var(--s6) var(--s7);display:flex;align-items:center;gap:var(--s3)}
+.foot .spacer{flex:1}
+.foot .pixel{display:inline-block;width:10px;height:10px;background:var(--uip-robotic-orange)}
+
+.n{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--uip-robotic-orange);color:#fff;font:700 11px/1 var(--font-body,Inter,Arial,sans-serif);vertical-align:2px;margin:0 2px;box-shadow:0 0 0 2px var(--uip-bright-white,#fff)}
+figcaption .cap{min-width:0}
+figcaption .n{margin:0 1px}
+
+/* ============ The app, visual ============ */
+.sub-h{margin:var(--s7) 0 var(--s4)}
+.people{display:flex;align-items:stretch;gap:var(--s3);margin:var(--s5) 0 var(--s3)}
+.person{flex:1;display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s4);border:1px solid var(--uip-offset-grey);background:var(--uip-bright-white)}
+.person b{display:block;font-family:var(--uip-font-headline);font-weight:600;font-size:.9375rem}
+.person .role{display:block;font-size:.75rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--uip-neutral-600);margin-top:1px}
+.person p{font-size:.8125rem;color:var(--uip-blue-500);margin-top:var(--s2);line-height:1.4}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--uip-font-headline);font-weight:700;font-size:.8125rem;color:#fff}
+.av--req{background:#D6287A}.av--mgr{background:var(--uip-dark-blue)}.av--fin{background:var(--uip-teal-600)}
+.flow{flex:none;width:32px;align-self:center;color:var(--uip-blue-300)}
+.hint{font-size:.8125rem;color:var(--uip-neutral-600)}
+@media(max-width:760px){.people{flex-direction:column}.flow{transform:rotate(90deg);margin:-4px auto}}
+
+.scale{display:grid;grid-template-columns:repeat(3,1fr);border-radius:10px;overflow:hidden}
+.zone{padding:var(--s4) var(--s5) var(--s5)}
+.zone .zr{font-family:var(--uip-font-headline);font-weight:700;font-size:1rem;letter-spacing:-0.02em}
+.zone .zt{font-weight:600;font-size:.9375rem;margin-top:var(--s3)}
+.zone .zs{font-size:.8125rem;color:var(--uip-blue-700);margin-top:2px}
+.z1{background:var(--uip-teal-200)}.z2{background:var(--uip-bright-blue)}.z3{background:var(--uip-orange-100);box-shadow:inset 4px 0 0 var(--uip-robotic-orange)}
+.ticks{position:relative;height:26px;margin-top:6px}
+.tk{position:absolute;top:0;transform:translateX(-50%);font-size:.75rem;font-weight:600;color:var(--uip-neutral-600);padding-top:8px;white-space:nowrap}
+.tk::before{content:"";position:absolute;left:50%;top:0;width:1px;height:6px;background:var(--uip-blue-300)}
+.tk[style*="left:0"]{transform:none}.tk[style*="left:0"]::before{left:0}
+.tk--hot{color:var(--uip-robotic-orange)}.tk--hot::before{width:3px;height:8px;margin-left:-1px;background:var(--uip-robotic-orange)}
+.scale-notes{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s6);margin-top:var(--s3);font-size:.875rem}
+.scale-notes p{display:block;line-height:1.5}
+.pin{display:inline-block;vertical-align:-1px;margin-right:8px;width:12px;height:12px;border-radius:50%;background:var(--uip-robotic-orange);box-shadow:0 0 0 4px var(--uip-orange-100)}
+.blocked svg{display:inline-block;vertical-align:-3px;margin-right:6px;width:16px;height:16px;color:var(--uip-offset-orange)}
+@media(max-width:700px){.scale{grid-template-columns:1fr}.ticks{display:none}.z3{box-shadow:inset 0 4px 0 var(--uip-robotic-orange)}}
+
+.docs{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s3)}
+.docs-q{grid-column:1/-1}
+.doc{display:flex;gap:var(--s3);align-items:center;padding:var(--s4);border:1px solid var(--uip-offset-grey);min-width:0}
+.doc-ic{flex:none;width:30px;height:38px}
+.doc--blue{color:var(--uip-dark-blue)}.doc--orange{color:var(--uip-robotic-orange)}.doc--teal{color:var(--uip-teal-600)}
+.doc--deep{color:var(--uip-deep-blue)}
+.doc b{display:block;font-family:var(--uip-font-headline);font-weight:600;font-size:.875rem;color:var(--uip-deep-blue)}
+.doc .dn{display:block;font-size:.75rem;color:var(--uip-neutral-600);margin-top:2px}
+.docs-q{padding:var(--s4);background:var(--uip-deep-blue);color:var(--uip-bright-white)}
+.docs-q .q{font-family:var(--uip-font-headline);font-weight:700;font-size:1.125rem;letter-spacing:-0.02em}
+.docs-q p+p{font-size:.8125rem;color:var(--uip-blue-300);margin-top:var(--s1);line-height:1.4}
+@media(max-width:980px){.docs{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.docs{grid-template-columns:1fr}}
+
+.loop2{list-style:none;margin:var(--s4) 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s3);position:relative}
+.loop2::before{content:"";position:absolute;left:24px;right:24px;top:22px;height:2px;background:var(--uip-offset-grey)}
+.lp{position:relative;display:flex;flex-direction:column;gap:var(--s3)}
+.lp-n{position:relative;z-index:1;align-self:flex-start;flex:none;white-space:nowrap;min-width:46px;height:46px;padding:0 10px;border-radius:23px;display:grid;place-items:center;background:var(--uip-bright-white);border:2px solid var(--uip-deep-blue);font-family:ui-monospace,Consolas,monospace;font-size:.75rem;font-weight:700;color:var(--uip-deep-blue)}
+.lp-t{font-family:var(--uip-font-headline);font-weight:600;font-size:.9375rem;line-height:1.25}
+.lp-x{font-size:.8125rem;color:var(--uip-blue-500);margin-top:var(--s1);line-height:1.4}
+.lp-who{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s2)}
+.lp--hot .lp-n{background:var(--uip-robotic-orange);border-color:var(--uip-robotic-orange);color:#fff}
+.lp--hot .lp-t{color:var(--uip-offset-orange)}
+@media(max-width:860px){
+  .loop2{grid-template-columns:1fr;gap:var(--s4)}
+  .loop2::before{left:28px;right:auto;top:8px;bottom:8px;width:2px;height:auto}
+  .lp-n{min-width:58px}
+  .lp{flex-direction:row;align-items:flex-start;gap:var(--s4)}
+}
+
+/* ============ finale: the next release ============ */
+.finale{margin-top:var(--s8);border-top:2px solid var(--uip-deep-blue);padding-top:var(--s6);scroll-margin-top:58px}
+.finale > .label{color:var(--uip-robotic-orange);margin-bottom:var(--s2)}
+.finale .dek-s{max-width:70ch;color:var(--uip-blue-500);margin:var(--s3) 0 0}
+.rel-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin:var(--s5) 0}
+.rel{border:1px solid var(--uip-offset-grey);background:var(--uip-bright-white);padding:var(--s5);display:flex;flex-direction:column;gap:var(--s2);min-width:0}
+.rel--bug{box-shadow:inset 0 4px 0 var(--uip-robotic-orange)}
+.rel--heal{box-shadow:inset 0 4px 0 var(--uip-teal-600)}
+.rel-head{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s2)}
+.rel-head h3{margin:0;font-size:1.0625rem}
+.rel-v{font-family:ui-monospace,Consolas,monospace;font-size:.8125rem;font-weight:700;padding:3px 10px;border-radius:12px;color:#fff;background:var(--uip-deep-blue)}
+.rel--bug .rel-v{background:var(--uip-robotic-orange)}.rel--heal .rel-v{background:var(--uip-teal-600)}
+.rel-k{font-size:.6875rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--uip-neutral-600);margin-top:var(--s3)}
+.rel p{font-size:.875rem;line-height:1.5}
+.diff{margin:0;padding:var(--s3) var(--s4);background:var(--uip-deep-blue);color:#E6ECF2;font-family:ui-monospace,Consolas,monospace;font-size:.8125rem;line-height:1.7;overflow-x:auto;white-space:pre}
+.diff span{display:block}
+.diff .del{color:#FFB4A0}.diff .add{color:#9BE3C3}
+.diff mark{background:rgba(250,70,22,.35);color:#fff;padding:0 2px;border-radius:2px}
+.diff .add mark{background:rgba(21,131,154,.55)}
+.rel-r{display:flex;gap:var(--s2);align-items:flex-start}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px}
+.dot--fail{background:var(--uip-robotic-orange);box-shadow:0 0 0 3px var(--uip-orange-100)}
+.dot--heal{background:var(--uip-teal-600);box-shadow:0 0 0 3px var(--uip-teal-200)}
+.btn-move{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.btn-move svg{width:30px;flex:none;color:var(--uip-blue-300)}
+.ui-btn{display:inline-flex;flex-direction:column;padding:6px 14px;background:var(--uip-dark-blue);color:#fff;font-weight:600;font-size:.875rem;border-radius:4px}
+.ui-btn small{font-weight:400;font-size:.6875rem;opacity:.8}
+.ui-btn--old{background:var(--uip-bright-white);color:var(--uip-neutral-600);border:1px dashed var(--uip-blue-300)}
+@media(max-width:760px){.rel-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.rel{padding:var(--s4)}.diff{font-size:.6875rem;padding:var(--s3)}}
+/* lightbox for real screenshots */
+.lightbox{position:fixed;inset:0;background:rgba(24,33,38,.92);display:none;place-items:center;z-index:100;padding:var(--s6);cursor:zoom-out}
+.lightbox.open{display:grid}
+.lightbox img{max-width:100%;max-height:100%;border:1px solid var(--uip-blue-700)}
+
+@media print{
+  .topbar,.toc,.btn,.done-row,.lightbox,.iddlg{display:none!important}
+  .shell{display:block}
+  .stage,.code,.note,figure,.tw{break-inside:avoid}
+  .hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  @page{margin:16mm}
+}
+
+.kit--files{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);align-items:stretch}
+.kit--files li.kf{display:flex;align-items:center;gap:var(--s3);margin:0;padding:var(--s2) var(--s3);white-space:normal;font-family:inherit;font-size:inherit;background:var(--uip-bright-white);border:1px solid var(--uip-offset-grey);min-width:0}
+.kf-ic{flex:none;width:24px;height:30px}
+.kit--files li.kf.doc--blue{color:var(--uip-dark-blue)}.kit--files li.kf.doc--orange{color:var(--uip-robotic-orange)}.kit--files li.kf.doc--teal{color:var(--uip-teal-600)}.kit--files li.kf.doc--deep{color:var(--uip-deep-blue)}
+.kf-t{display:flex;flex-direction:column;min-width:0}
+.kf-t b{font-family:var(--uip-font-headline);font-weight:600;font-size:.8125rem;color:var(--uip-deep-blue)}
+.kf-t code{font-family:ui-monospace,Consolas,monospace;font-size:.75rem;color:var(--uip-neutral-600);background:none;border:0;padding:0;word-break:break-all}
+@media(max-width:520px){.kit--files{grid-template-columns:1fr}}
+
+.srcmap{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s3)}
+.sm-row{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1.4fr);align-items:stretch}
+.sm-src{display:flex;align-items:center;gap:var(--s3);padding:var(--s3);border:1px solid var(--uip-offset-grey);background:var(--uip-bright-white)}
+.sm-src b,.sm-out b{display:block;font-family:var(--uip-font-headline);font-weight:600;font-size:.875rem;color:var(--uip-deep-blue)}
+.sm-src span,.sm-out span{display:block;font-size:.75rem;color:var(--uip-neutral-600);margin-top:2px}
+.sm-arrow{display:flex;align-items:center;justify-content:center;color:var(--uip-neutral-600)}
+.sm-arrow svg{width:44px;height:12px}
+.sm-out{position:relative;padding:var(--s3) var(--s4);background:var(--uip-neutral-50);border-left:4px solid currentColor}
+.sm-out .sm-no{color:var(--uip-robotic-orange);font-weight:600}
+.sm-out em{position:absolute;top:var(--s2);right:var(--s3);font-style:normal;font-family:ui-monospace,Consolas,monospace;font-size:.6875rem;color:var(--uip-neutral-600)}
+.sm-src.doc--blue,.sm-out.doc--blue{color:var(--uip-dark-blue)}.sm-src.doc--orange,.sm-out.doc--orange{color:var(--uip-robotic-orange)}.sm-src.doc--teal,.sm-out.doc--teal{color:var(--uip-teal-600)}.sm-src.doc--deep,.sm-out.doc--deep{color:var(--uip-deep-blue)}
+@media(max-width:620px){.sm-row{grid-template-columns:1fr}.sm-arrow{transform:rotate(90deg);height:28px}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <span class="chip chip--test">Lab guide</span>
+    <span class="crumb" id="crumb">Agentic Testing with Test Cloud and Delegate</span>
+    <span class="spacer"></span>
+    <span class="progress" aria-live="polite"><span class="bar" aria-hidden="true"><i id="pbar"></i></span><span id="ptext" class="num">0 of 11 done</span></span>
+    <img class="logo" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTMyIiBoZWlnaHQ9IjQzIiB2aWV3Qm94PSIwIDAgMTMyIDQzIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBkPSJNMjIuNjk4NyAxMi4xNDQ1SDIyLjA2MTRDMjAuMzk3MSAxMi4xNDQ1IDE5LjM2MzMgMTMuMTY4NSAxOS4zNjMzIDE0LjgxNjVWMjguMDczNEMxOS4zNjMzIDM0LjM1ODcgMTcuNDMyNCAzNi45MjI0IDEyLjY5ODUgMzYuOTIyNEM3Ljk2NDUzIDM2LjkyMjQgNi4wMzM1NyAzNC4zNDcgNi4wMzM1NyAyOC4wMzM4VjE0LjgxNjVDNi4wMzM1NyAxMy4xNjg1IDQuOTk5NzEgMTIuMTQ0NSAzLjMzNTY3IDEyLjE0NDVIMi42OTc5OUMxLjAzMzg2IDEyLjE0NDUgMCAxMy4xNjg1IDAgMTQuODE2NVYyOC4wNzM0QzAgMzcuNjQ4MSA0LjI3MjQ5IDQyLjUwMjggMTIuNjk4NSA0Mi41MDI4QzIxLjEyNDQgNDIuNTAyOCAyNS4zOTY3IDM3LjY0ODEgMjUuMzk2NyAyOC4wNzM0VjE0LjgxNjVDMjUuMzk2NyAxMy4xNjg1IDI0LjM2MjggMTIuMTQ0NSAyMi42OTg3IDEyLjE0NDVaIiBmaWxsPSIjMTcyMTI1Ii8+CjxwYXRoIGQ9Ik0zMy4wMjEzIDIwLjE4NzVIMzIuNDkzMkMzMC43ODc4IDIwLjE4NzUgMjkuNzI4NSAyMS4yNTEyIDI5LjcyODUgMjIuOTYzMVYzOS43MjU2QzI5LjcyODUgNDEuNDM3NSAzMC43ODc4IDQyLjUwMTMgMzIuNDkzMiA0Mi41MDEzSDMzLjAyMTNDMzQuNzI2NSA0Mi41MDEzIDM1Ljc4NTggNDEuNDM3NSAzNS43ODU4IDM5LjcyNTZWMjIuOTYzMUMzNS43ODU4IDIxLjI1MTIgMzQuNzI2NSAyMC4xODc1IDMzLjAyMTMgMjAuMTg3NVoiIGZpbGw9IiMxNzIxMjUiLz4KPHBhdGggZD0iTTQwLjMzNjkgOS44MTIyOEMzNi40ODI1IDkuMTk2MzQgMzMuNDQwOSA2LjE3MDI4IDMyLjgyMTkgMi4zMzU1NEMzMi44MTAyIDIuMjYzMTUgMzIuNzE2IDIuMjYzMTUgMzIuNzA0MyAyLjMzNTU0QzMyLjA4NTMgNi4xNzAyOCAyOS4wNDM3IDkuMTk2MzQgMjUuMTg5NCA5LjgxMjI4QzI1LjExNjYgOS44MjM4OCAyNS4xMTY2IDkuOTE3NzUgMjUuMTg5NCA5LjkyOTM2QzI5LjA0MzcgMTAuNTQ1MiAzMi4wODUzIDEzLjU3MTQgMzIuNzA0MyAxNy40MDYxQzMyLjcxNiAxNy40Nzg1IDMyLjgxMDMgMTcuNDc4NSAzMi44MjE5IDE3LjQwNjFDMzMuNDQwOSAxMy41NzE0IDM2LjQ4MjUgMTAuNTQ1MiA0MC4zMzY5IDkuOTI5MzZDNDAuNDA5NiA5LjkxNzc1IDQwLjQwOTYgOS44MjM4OCA0MC4zMzY5IDkuODEyMjhaTTM2LjU1IDkuOTAwMDlDMzQuNjIyOCAxMC4yMDggMzMuMTAyIDExLjcyMTEgMzIuNzkyNSAxMy42Mzg1QzMyLjc4NjcgMTMuNjc0NiAzMi43Mzk1IDEzLjY3NDYgMzIuNzMzNyAxMy42Mzg1QzMyLjQyNDIgMTEuNzIxMSAzMC45MDM0IDEwLjIwOCAyOC45NzYyIDkuOTAwMDlDMjguOTM5OCA5Ljg5NDI4IDI4LjkzOTggOS44NDczNSAyOC45NzYyIDkuODQxNTVDMzAuOTAzNCA5LjUzMzU4IDMyLjQyNDIgOC4wMjA1NSAzMi43MzM3IDYuMTAzMTdDMzIuNzM5NSA2LjA2Njk4IDMyLjc4NjcgNi4wNjY5OCAzMi43OTI1IDYuMTAzMTdDMzMuMTAyIDguMDIwNTUgMzQuNjIyOCA5LjUzMzU4IDM2LjU1IDkuODQxNTVDMzYuNTg2NCA5Ljg0NzM1IDM2LjU4NjQgOS44OTQyOCAzNi41NSA5LjkwMDA5WiIgZmlsbD0iIzE3MjEyNSIvPgo8cGF0aCBkPSJNNDIuNjQ2IDMuODI0MDVDNDAuNzE4OCA0LjEzMTk2IDM5LjE5OCA1LjY0NTA1IDM4Ljg4ODUgNy41NjI0M0MzOC44ODI3IDcuNTk4NjEgMzguODM1NSA3LjU5ODYxIDM4LjgyOTcgNy41NjI0M0MzOC41MjAyIDUuNjQ1MDUgMzYuOTk5NCA0LjEzMTk2IDM1LjA3MjIgMy44MjQwNUMzNS4wMzU4IDMuODE4MjUgMzUuMDM1OCAzLjc3MTMyIDM1LjA3MjIgMy43NjU1MkMzNi45OTk0IDMuNDU3NTQgMzguNTIwMiAxLjk0NDUxIDM4LjgyOTcgMC4wMjcxNDI2QzM4LjgzNTUgLTAuMDA5MDQ3NTIgMzguODgyNyAtMC4wMDkwNDc1MiAzOC44ODg1IDAuMDI3MTQyNkMzOS4xOTggMS45NDQ1MSA0MC43MTg4IDMuNDU3NTQgNDIuNjQ2IDMuNzY1NTJDNDIuNjgyMyAzLjc3MTMyIDQyLjY4MjMgMy44MTgyNSA0Mi42NDYgMy44MjQwNVoiIGZpbGw9IiMxNzIxMjUiLz4KPHBhdGggZD0iTTQ5LjAyOTkgMTIuMTQ0NUg0My4xNTA2QzQxLjQ2ODcgMTIuMTQ0NSA0MC40MjM4IDEzLjE3OTUgNDAuNDIzOCAxNC44NDVWMzkuODAyM0M0MC40MjM4IDQxLjQ2NzkgNDEuNDY4NyA0Mi41MDI4IDQzLjE1MDYgNDIuNTAyOEg0My43OTUxQzQ1LjQ3NyA0Mi41MDI4IDQ2LjUyMTkgNDEuNDY3OSA0Ni41MjE5IDM5LjgwMjNWMzMuODk0N0g0OS4wNzAxQzU5LjI3MjcgMzMuODk0NyA2My40MzQ0IDMwLjc0NCA2My40MzQ0IDIzLjAxOTZDNjMuNDM0NCAxNS4yOTUyIDU5LjI2MTEgMTIuMTQ0NSA0OS4wMjk5IDEyLjE0NDVaTTU3LjI1NTkgMjIuOTM5OUM1Ny4yNTU5IDI2LjkxMzcgNTUuMzUyOCAyOC4yNTQ2IDQ5LjcxNDIgMjguMjU0Nkg0Ni41MjE5VjE3LjY2NDlINDkuNzE0MkM1NS4zNTI4IDE3LjY2NDkgNTcuMjU1OSAxOC45OTU4IDU3LjI1NTkgMjIuOTM5OVoiIGZpbGw9IiMxNzIxMjUiLz4KPHBhdGggZD0iTTg2LjA4MDUgMTcuNzU4OEg4NS41OTcxQzgzLjkxNTMgMTcuNzU4OCA4Mi44NzA2IDE4Ljc5MzcgODIuODcwNiAyMC40NTkzVjIwLjQ2MjdDODEuMTQzMSAxOC40ODE5IDc4LjQ2NzYgMTcuMzIwMyA3NS40MDk1IDE3LjMyMDNDNzIuMjkzOCAxNy4zMjAzIDY5LjQ3NjUgMTguNDUzOSA2Ny40NzYyIDIwLjUxMjdDNjUuMjk3NSAyMi43NTQ3IDY0LjE0NiAyNS45OTA2IDY0LjE0NiAyOS44NzAyQzY0LjE0NiAzMy43NjY4IDY1LjMwNDMgMzcuMDIxMyA2Ny40OTU3IDM5LjI4MTlDNjkuNTA3MyA0MS4zNTcgNzIuMzMyMSA0Mi40OTk4IDc1LjQ0OTggNDIuNDk5OEM3OC40NDk5IDQyLjQ5OTggODEuMTQ1MyA0MS4zMjM4IDgyLjg3MjYgMzkuMzcxNkM4Mi44NzI3IDM5LjM3MzcgODIuODcyOCAzOS45MzQzIDgyLjg3MjkgMzkuOTM2NEM4Mi45Mjg5IDQxLjUyMTcgODMuOTYxOSA0Mi40OTk4IDg1LjU5NzEgNDIuNDk5OEg4Ni4wODA1Qzg3Ljc2MjQgNDIuNDk5OCA4OC44MDczIDQxLjQ2NTMgODguODA3MyAzOS43OTk3VjIwLjQ1OTNDODguODA3MyAxOC43OTM3IDg3Ljc2MjQgMTcuNzU4OCA4Ni4wODA1IDE3Ljc1ODhaTTgyLjk5MTMgMjkuODcwMkM4Mi45OTEzIDM0LjQyNzQgODAuNTMzNiAzNy4yNTg2IDc2LjU3NzIgMzcuMjU4NkM3Mi41NzEzIDM3LjI1ODYgNzAuMDgyOCAzNC40Mjc0IDcwLjA4MjggMjkuODcwMkM3MC4wODI4IDI1LjMzNzIgNzIuNTQwNSAyMi41MjE1IDc2LjQ5NjggMjIuNTIxNUM4MC40NDIgMjIuNTIxNSA4Mi45OTEzIDI1LjQwNjIgODIuOTkxMyAyOS44NzAyWiIgZmlsbD0iIzE3MjEyNSIvPgo8cGF0aCBkPSJNMTIxLjE4NiAxNy4zNDcyQzExOC4wMjggMTcuMzQ3MiAxMTUuNzc1IDE4LjU5MjYgMTE0LjM2NSAyMC4xNjIyVjE0Ljg0NjdDMTE0LjM2NSAxMy4xODAxIDExMy4zMTkgMTIuMTQ0NSAxMTEuNjM2IDEyLjE0NDVIMTExLjE1M0MxMDkuNDcgMTIuMTQ0NSAxMDguNDI0IDEzLjE4MDEgMTA4LjQyNCAxNC44NDY3VjM5LjgwMDZDMTA4LjQyNCA0MS40NjcyIDEwOS40NyA0Mi41MDI4IDExMS4xNTMgNDIuNTAyOEgxMTEuNjM2QzExMy4zMTkgNDIuNTAyOCAxMTQuMzY1IDQxLjQ2NzIgMTE0LjM2NSAzOS44MDA2VjI5Ljc4NTJDMTE0LjM2NSAyMy4zNzMyIDExNy40NTMgMjIuNjMxOCAxMTkuNzc1IDIyLjYzMThDMTIzLjY3NiAyMi42MzE4IDEyNS4yNjcgMjQuNTU0MSAxMjUuMjY3IDI5LjI2NjdWMzkuODAwNkMxMjUuMjY3IDQxLjQ2NzIgMTI2LjMxMiA0Mi41MDI4IDEyNy45OTUgNDIuNTAyOEgxMjguNDc5QzEzMC4xNjIgNDIuNTAyOCAxMzEuMjA3IDQxLjQ2NzIgMTMxLjIwNyAzOS44MDA2VjI4LjkwNzRDMTMxLjIwNyAyMS4xMjg0IDEyNy45MjkgMTcuMzQ3MiAxMjEuMTg2IDE3LjM0NzJaIiBmaWxsPSIjMTcyMTI1Ii8+CjxwYXRoIGQ9Ik0xMDYuNzE2IDM5LjQ0ODZDMTA2LjYzMyAzOC42NDUzIDEwNi4xNDcgMzcuNDk3OSAxMDMuODM1IDM3LjQ5NzlDMTAxLjEwMiAzNy40OTc5IDk5LjgwMTEgMzYuNjU0MiA5OS44MDExIDMxLjg2MDFWMjIuNjMxOEgxMDMuODc2QzEwNS41NTYgMjIuNjMxOCAxMDYuNiAyMS42ODggMTA2LjYgMjAuMTY5MkMxMDYuNiAxOC42NzQ4IDEwNS41NTYgMTcuNzQ2MyAxMDMuODc2IDE3Ljc0NjNIOTkuODA2VjE0Ljg0NjdDOTkuODA2IDEzLjE4MDEgOTguNzU0MSAxMi4xNDQ1IDk3LjA2MTEgMTIuMTQ0NUg5Ni41NzQ3Qzk0Ljg4MTYgMTIuMTQ0NSA5My44Mjk3IDEzLjE4MDEgOTMuODI5NyAxNC44NDY3VjE3Ljc0NjNIOTIuODkzQzkxLjQxMTMgMTcuNzQ2MyA5MC40OTA3IDE4LjY3NDggOTAuNDkwNyAyMC4xNjkyQzkwLjQ5MDcgMjEuNjg4IDkxLjUzNDYgMjIuNjMxOCA5My4yMTQ5IDIyLjYzMThIOTMuODI5N1YzMi4zNzlDOTMuODI5NyAzOS40NzUyIDk2LjYxNzUgNDIuNTAyOCAxMDMuMTUyIDQyLjUwMjhDMTAzLjE2MiA0Mi41MDI4IDEwMy4xNzMgNDIuNTAyNSAxMDMuMTgzIDQyLjUwMjFDMTAzLjU2MyA0Mi41MDE4IDEwMy45NyA0Mi40OTU5IDEwNC4zODUgNDIuNDU5NEMxMDUuMjA4IDQyLjM4MiAxMDUuODMxIDQyLjA5NDUgMTA2LjIzNyA0MS42MDM2QzEwNi42NCA0MS4xMTUyIDEwNi44MDIgNDAuMjU3IDEwNi43MTYgMzkuNDQ4NloiIGZpbGw9IiMxNzIxMjUiLz4KPC9zdmc+Cg==" alt="UiPath" width="80" height="26">
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-in">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow"><i></i>Test Cloud · Hands-on lab</p>
+        <h1 class="stop">Agents do the busywork, you own the test strategy</h1>
+        <p class="dek">In two hours, take a set of user stories all the way to an automated Regression run. Delegate and Autopilot do the heavy lifting. You make every testing decision.</p>
+      </div>
+      <div class="pixels" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i class="t2"></i>
+        <i></i><i></i><i></i><i class="t4"></i><i class="t2"></i>
+        <i></i><i></i><i class="t6"></i><i class="t4"></i><i></i>
+        <i></i><i class="d8"></i><i class="t6"></i><i></i><i></i>
+        <i class="d8"></i><i class="d8"></i><i></i><i></i><i></i>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="shell">
+  <nav class="toc" aria-label="Sections">
+    <p class="label">On this page</p>
+    <ol>
+      <li><a href="#start" data-toc><span>—</span> Before you start</a></li>
+      <li><a href="#app" data-toc><span>—</span> The app and the rules</a></li>
+      <li><a href="#plan" data-toc><span>—</span> The lab at a glance</a></li>
+      <li class="gap" aria-hidden="true"></li>
+      <li><a href="#s1" data-toc data-sec="1"><span><b>01</b></span> Create your folder</a></li>
+      <li><a href="#s2" data-toc data-sec="2"><span><b>02</b></span> Start a Delegate project</a></li>
+      <li><a href="#s3" data-toc data-sec="3"><span><b>03</b></span> Create the Test Manager project</a></li>
+      <li><a href="#s4" data-toc data-sec="4"><span><b>04</b></span> Create the requirements</a></li>
+      <li><a href="#s5" data-toc data-sec="5"><span><b>05</b></span> Sharpen the routing requirement</a></li>
+      <li><a href="#s6" data-toc data-sec="6"><span><b>06</b></span> Add the boundary tests</a></li>
+      <li><a href="#s7" data-toc data-sec="7"><span><b>07</b></span> Fill Regression</a></li>
+      <li><a href="#s8" data-toc data-sec="8"><span><b>08</b></span> Create the test data</a></li>
+      <li><a href="#s9" data-toc data-sec="9"><span><b>09</b></span> Build the test automation</a></li>
+      <li><a href="#s10" data-toc data-sec="10"><span><b>10</b></span> Run Regression</a></li>
+      <li><a href="#s11" data-toc data-sec="11"><span><b>11</b></span> Report the results</a></li>
+      <li><a href="#s12" data-toc><span><b>12</b></span> The finished lab</a></li>
+      <li class="gap" aria-hidden="true"></li>
+      <li><a href="#e1" data-toc><span><b>E1</b></span> Execute a test case autonomously</a></li>
+      <li><a href="#e2" data-toc><span><b>E2</b></span> Run Regression Autonomously</a></li>
+      <li><a href="#e3" data-toc><span><b>E3</b></span> Let Autopilot explore the app</a></li>
+      <li><a href="#e4" data-toc><span><b>E4</b></span> When the app changes</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section class="block" id="start">
+      <p class="label">Before you start</p>
+      <h2>Have these ready before the session</h2>
+      <ul class="prereq">
+        <li><b>Your ID</b><span>Made from the email you sign in with, and used in every prompt and name below, so your work never collides with anyone else’s. It’s kept in this browser only.
+          <span class="idbox"><span class="idout" id="idOutWrap">Your ID: <code id="idOut">not set yet</code></span><button class="btn btn--light" type="button" id="idChange">Change</button></span></span></li>
+        <li><b>Assistant setup</b><span>
+          <ol class="steps pq-steps">
+            <li>Open <b>UiPath Assistant</b>.
+              <figure class="pq-shot pq-shot--xs"><div class="shot"><img src="Screens/00-assistant-icon.png" alt="The UiPath Assistant shortcut on the desktop: a purple icon labelled UiPath Assistant" loading="lazy"></div><figcaption><b>S1</b> <span class="cap">Double-click UiPath Assistant on your desktop, or find it in the Start menu.</span></figcaption></figure>
+              <figure class="pq-shot"><div class="shot"><img src="Screens/00-assistant-home.png" alt="UiPath Assistant home: Focus on what matters, automate the rest, and a Sign in button" loading="lazy"></div><figcaption><b>S2</b> <span class="cap">Assistant opens on its home screen.</span></figcaption></figure></li>
+            <li>Click the profile icon <span class="n">1</span>, then <b>Preferences</b> <span class="n">2</span>.
+              <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/00-assistant-menu.png" alt="Assistant profile menu opened from the top right, with Preferences marked" loading="lazy"></div><figcaption><b>S3</b> <span class="cap">Click the profile icon <span class="n">1</span>, then Preferences <span class="n">2</span>.</span></figcaption></figure></li>
+            <li>Click <b>Orchestrator Connection</b> <span class="n">1</span>.
+              <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/00-assistant-preferences.png" alt="Assistant Preferences, General page, with Orchestrator Connection marked in the left menu" loading="lazy"></div><figcaption><b>S4</b> <span class="cap">Click Orchestrator Connection <span class="n">1</span>.</span></figcaption></figure></li>
+            <li>Set the connection.
+              <ul class="sub"><li><b>Connection Type</b>: <b>UiPath Platform URL</b> <span class="n">1</span>.</li><li><b>UiPath Platform URL</b>: paste the address below <span class="n">2</span>.</li><li>Click <b>Sign in</b> <span class="n">3</span>.</li></ul>
+              <div class="code"><div class="bar"><span>UiPath Platform URL</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>https://staging.uipath.com/cscommercialagenticworkshops/CSAgenticLab/orchestrator_</pre></div>
+              <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/00-assistant-connection.png" alt="Orchestrator Connection page: Connection Type UiPath Platform URL, the lab Orchestrator URL, and the Sign in button" loading="lazy"></div><figcaption><b>S5</b> <span class="cap">UiPath Platform URL <span class="n">1</span>, the lab address <span class="n">2</span>, then Sign in <span class="n">3</span>.</span></figcaption></figure></li>
+            <li>A browser opens.
+              <ul class="sub"><li>Not signed in yet? Sign in in the browser, then continue.</li><li>Already signed in? Click <b>Open</b> <span class="n">1</span>.</li></ul>
+              <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/00-assistant-browser-open.png" alt="Browser page You are now signed in, with the dialog This site is trying to open UiPath and its Open button marked" loading="lazy"></div><figcaption><b>S6</b> <span class="cap">Click Open <span class="n">1</span> to go back to Assistant.</span></figcaption></figure></li>
+          </ol>
+          <span class="note" style="display:block">
+            <span class="label">Expected result</span>
+            <span style="display:block">Status says <b>Connected, Licensed</b> <span class="n">1</span>.</span>
+            <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/00-assistant-connected.png" alt="Orchestrator Connection page with Status Connected, Licensed marked" loading="lazy"></div><figcaption><b>S7</b> <span class="cap">Connected, Licensed <span class="n">1</span>.</span></figcaption></figure>
+          </span></span></li>
+        <li><b>Delegate</b><span>
+          <ol class="steps pq-steps">
+            <li>Open <b>UiPath Delegate</b>.
+              <figure class="pq-shot pq-shot--xs"><div class="shot"><img src="Screens/00-delegate-icon.png" alt="The UiPath Delegate shortcut on the desktop: an orange square icon labelled UiPath Delegate" loading="lazy"></div><figcaption><b>A1</b> <span class="cap">Double-click UiPath Delegate on your desktop, or find it in the Start menu.</span></figcaption></figure></li>
+            <li>Click your name <span class="n">1</span> at the bottom left, then <b>Settings</b> <span class="n">2</span>.
+              <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/00-delegate-menu.png" alt="Delegate home with the user menu opened from the name at the bottom left, and Settings marked" loading="lazy"></div><figcaption><b>A2</b> <span class="cap">Click your name <span class="n">1</span>, then Settings <span class="n">2</span>.</span></figcaption></figure></li>
+            <li>On the <b>General</b> page, look at <i>Account</i>.
+              <ul class="sub"><li><b>Tenant</b> shows <b>CSAgenticLab</b>.</li><li><b>Organization</b> shows <b>CS Commercial AgenticWorkshops</b>.</li></ul>
+              <figure class="pq-shot"><div class="shot"><img src="Screens/00-delegate-account.png" alt="Delegate Settings, General page: the Account card shows Tenant CSAgenticLab and Organization CS Commercial AgenticWorkshops" loading="lazy"></div><figcaption><b>A3</b> <span class="cap">Account shows the lab tenant and organization.</span></figcaption></figure></li>          </ol>
+          Another tenant or organization? Tell the facilitator before the session starts.</span></li>
+        <li><b>Browser</b><span>Chrome or Edge, signed in to the lab org. Check it in two steps:
+          <ol class="steps pq-steps">
+            <li>Open <a href="https://staging.uipath.com/cscommercialagenticworkshops/portal_/home"><code>staging.uipath.com/cscommercialagenticworkshops</code></a> and sign in.
+              <ul class="sub"><li>Under <i>Orchestrator services</i>, the home page shows <b>CSAgenticLab</b>.</li></ul></li>
+            <li>Click the grid icon <span class="n">1</span> at the top left.
+              <ul class="sub"><li>Then <b>More</b> <span class="n">2</span>.</li><li><b>Test Manager</b> <span class="n">3</span> is in the list (Data Fabric too).</li></ul>
+              <figure class="pq-shot pq-shot--sm"><div class="shot"><img src="Screens/00-browser-launcher.png" alt="The app launcher opened from the grid icon, with More expanded and Test Manager at the bottom of the list" loading="lazy"></div><figcaption><b>B1</b> <span class="cap">Click the grid icon <span class="n">1</span>, then More <span class="n">2</span>: Test Manager <span class="n">3</span> is in the list. Your favorites may differ.</span></figcaption></figure></li>
+          </ol>
+          Later, if Orchestrator asks you to choose a layout, click <b>Skip for now</b>.</span></li>
+        <li><b>The source kit</b><span>Four fictional documents you work from today, in one zip. Download it and unzip it into one folder.
+          <a class="dl" href="https://github.com/CustomerSuccessAmer/acme-procure-lab/raw/main/source-kit/Acme-Procure-Source-Kit.zip" download><span aria-hidden="true">↓</span> Download the source kit (.zip, 540 KB)</a>
+          Inside:
+          <ul class="kit kit--files"><li class="kf doc--blue"><svg class="kf-ic" viewBox="0 0 32 40" aria-hidden="true"><path d="M3 2h18l8 8v28H3z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M21 2v8h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="0" y="22" width="26" height="11" rx="2" fill="currentColor"/><text x="13" y="30.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7.5" font-weight="700" fill="#fff">PDF</text></svg><span class="kf-t"><b>Business requirements</b><code>Acme_Procure_BRD_v1.2.pdf</code></span></li><li class="kf doc--orange"><svg class="kf-ic" viewBox="0 0 32 40" aria-hidden="true"><path d="M3 2h18l8 8v28H3z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M21 2v8h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="0" y="22" width="26" height="11" rx="2" fill="currentColor"/><text x="13" y="30.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7.5" font-weight="700" fill="#fff">PDF</text></svg><span class="kf-t"><b>Signed approval policy</b><code>FIN-POL-007_Purchase_Approval_Policy.pdf</code></span></li><li class="kf doc--teal"><svg class="kf-ic" viewBox="0 0 32 40" aria-hidden="true"><path d="M3 2h18l8 8v28H3z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M21 2v8h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="0" y="22" width="26" height="11" rx="2" fill="currentColor"/><text x="13" y="30.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7.5" font-weight="700" fill="#fff">CSV</text></svg><span class="kf-t"><b>User stories</b><code>PROC_user_stories_export.csv</code></span></li><li class="kf doc--deep"><svg class="kf-ic" viewBox="0 0 32 40" aria-hidden="true"><path d="M3 2h18l8 8v28H3z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M21 2v8h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="0" y="22" width="26" height="11" rx="2" fill="currentColor"/><text x="13" y="30.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7.5" font-weight="700" fill="#fff">CSV</text></svg><span class="kf-t"><b>Vendor master list</b><code>Vendor_master_list.csv</code></span></li></ul></span></li>
+        <li><b>Acme Procure</b><span>The app under test, at <a href="https://customersuccessamer.github.io/acme-procure-lab/acme-procure/new-request.html"><code>customersuccessamer.github.io/acme-procure-lab/acme-procure/</code></a>. No sign-in: you work as <b>Jordan Ortiz, the Requester</b>, which is the default. You don’t need the other roles today. Everything in it is fictional: use synthetic data only.</span></li>
+      </ul>
+    </section>
+
+    <section class="block" id="app">
+      <p class="label">The app and the rules</p>
+      <h2>Acme Procure routes every purchase request by amount</h2>
+      <p>A fictional purchase-approval app. Three people, and one approval route that depends on the amount.</p>
+
+      <div class="people" role="list">
+        <div class="person" role="listitem"><span class="av av--req" aria-hidden="true">JO</span><div><b>Jordan Ortiz</b><span class="role">Requester</span><p>Raises requests. You work as Jordan today.</p></div></div>
+        <svg class="flow" viewBox="0 0 40 16" aria-hidden="true"><path d="M2 8h32M28 3l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="person" role="listitem"><span class="av av--mgr" aria-hidden="true">AM</span><div><b>Alex Morgan</b><span class="role">Manager</span><p>Approves from the Approval inbox.</p></div></div>
+        <svg class="flow" viewBox="0 0 40 16" aria-hidden="true"><path d="M2 8h32M28 3l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="person" role="listitem"><span class="av av--fin" aria-hidden="true">LK</span><div><b>Lee Kim</b><span class="role">Finance</span><p>Approves large requests, after the manager.</p></div></div>
+      </div>
+      <p class="hint">No sign-in: switch people with the role menu at the top right of the app.</p>
+
+      <h3 class="sub-h">Who approves</h3>
+      <div class="scale">
+        <div class="zone z1"><p class="zr num">Under $5,000</p><p class="zt">Auto-approved</p><p class="zs">Nobody needs to approve</p></div>
+        <div class="zone z2"><p class="zr num">$5,000 – $49,999.99</p><p class="zt">Manager</p><p class="zs">Alex approves</p></div>
+        <div class="zone z3"><p class="zr num">$50,000 and above</p><p class="zt">Manager + Finance</p><p class="zs">Alex, then Lee</p></div>
+      </div>
+      <div class="ticks" aria-hidden="true"><span class="tk" style="left:0">$0</span><span class="tk" style="left:33.333%">$5,000</span><span class="tk tk--hot" style="left:66.666%">$50,000</span></div>
+      <div class="scale-notes">
+        <p class="watch"><span class="pin" aria-hidden="true"></span><b>$50,000 is the line to watch.</b> Bugs hide at the edges, so every boundary gets its own test.</p>
+        <p class="blocked"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 15.5l11-11" stroke="currentColor" stroke-width="2"/></svg><b>Blocked vendor:</b> rejected at any amount.</p>
+      </div>
+
+    </section>
+
+    <section class="block" id="plan">
+      <p class="label">The lab at a glance</p>
+      <h2>What you’ll do today</h2>
+      <p>Four documents feed the tests, and eleven sections take you from user stories to a reported Regression run.</p>
+
+      <h3 class="sub-h">Where tests come from</h3>
+      <div class="srcmap" role="list">
+        <div class="sm-row" role="listitem"><div class="sm-src doc--teal"><svg class="kf-ic" viewBox="0 0 32 40" aria-hidden="true"><path d="M3 2h18l8 8v28H3z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M21 2v8h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="0" y="22" width="26" height="11" rx="2" fill="currentColor"/><text x="13" y="30.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7.5" font-weight="700" fill="#fff">CSV</text></svg><div><b>User stories</b><span>PROC-101 to 108</span></div></div><div class="sm-arrow" aria-hidden="true"><svg viewBox="0 0 48 12"><path d="M0 6h42M36 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></div><div class="sm-out doc--teal"><b>Requirements</b><span>Delegate turns the stories into requirements</span><em>Section 04</em></div></div>
+        <div class="sm-row" role="listitem"><div class="sm-src doc--blue"><svg class="kf-ic" viewBox="0 0 32 40" aria-hidden="true"><path d="M3 2h18l8 8v28H3z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M21 2v8h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="0" y="22" width="26" height="11" rx="2" fill="currentColor"/><text x="13" y="30.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7.5" font-weight="700" fill="#fff">PDF</text></svg><div><b>BRD</b><span>v1.2 · section 5.3</span></div></div><div class="sm-arrow" aria-hidden="true"><svg viewBox="0 0 48 12"><path d="M0 6h42M36 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></div><div class="sm-out doc--blue"><b>Sharper requirements</b><span>Autopilot adds exact boundary values</span><em>Section 05</em></div></div>
+        <div class="sm-row" role="listitem"><div class="sm-src doc--orange"><svg class="kf-ic" viewBox="0 0 32 40" aria-hidden="true"><path d="M3 2h18l8 8v28H3z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M21 2v8h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="0" y="22" width="26" height="11" rx="2" fill="currentColor"/><text x="13" y="30.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7.5" font-weight="700" fill="#fff">PDF</text></svg><div><b>Signed policy</b><span>FIN-POL-007</span></div></div><div class="sm-arrow" aria-hidden="true"><svg viewBox="0 0 48 12"><path d="M0 6h42M36 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></div><div class="sm-out doc--orange"><b>Expected results</b><span>The route each amount must get. <strong class="sm-no">Never from the app.</strong></span><em>Section 06 · 08</em></div></div>
+        <div class="sm-row" role="listitem"><div class="sm-src doc--deep"><svg class="kf-ic" viewBox="0 0 32 40" aria-hidden="true"><path d="M3 2h18l8 8v28H3z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M21 2v8h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="0" y="22" width="26" height="11" rx="2" fill="currentColor"/><text x="13" y="30.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7.5" font-weight="700" fill="#fff">CSV</text></svg><div><b>Vendor list</b><span>V-1001 to V-1025</span></div></div><div class="sm-arrow" aria-hidden="true"><svg viewBox="0 0 48 12"><path d="M0 6h42M36 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></div><div class="sm-out doc--deep"><b>Test data</b><span>A real, active vendor in every record</span><em>Section 08</em></div></div>
+      </div>
+
+      <h3 class="sub-h">The loop you’ll run</h3>
+      <ol class="loop2">
+        <li class="lp"><span class="lp-n">01–04</span><div class="lp-body"><p class="lp-t">Build the project</p><p class="lp-x">Delegate proposes a Test Manager project from the user stories. You decide.</p><div class="lp-who"><span class="chip chip--agent">Delegate</span></div></div></li>
+        <li class="lp"><span class="lp-n">05–06</span><div class="lp-body"><p class="lp-t">Sharpen it, cover it</p><p class="lp-x">Autopilot adds exact boundary values to the routing requirement, then writes a test for each from the policy.</p><div class="lp-who"><span class="chip chip--test">Autopilot</span><span class="chip chip--you">You</span></div></div></li>
+        <li class="lp"><span class="lp-n">07</span><div class="lp-body"><p class="lp-t">Fill Regression</p><p class="lp-x">Delegate adds the new tests to the Regression set from one sentence.</p><div class="lp-who"><span class="chip chip--agent">Delegate</span></div></div></li>
+        <li class="lp"><span class="lp-n">08–09</span><div class="lp-body"><p class="lp-t">Data and automation</p><p class="lp-x">Delegate makes the test data and builds the test automation.</p><div class="lp-who"><span class="chip chip--agent">Delegate</span></div></div></li>
+        <li class="lp lp--hot"><span class="lp-n">10</span><div class="lp-body"><p class="lp-t">Run Regression</p><p class="lp-x">Every test passes.</p><div class="lp-who"><span class="chip chip--you">You</span></div></div></li>
+        <li class="lp"><span class="lp-n">11</span><div class="lp-body"><p class="lp-t">Report the results</p><p class="lp-x">Test Manager’s built-in report, then a custom one from Delegate, from one sentence.</p><div class="lp-who"><span class="chip chip--you">You</span><span class="chip chip--agent">Delegate</span></div></div></li>
+      </ol>
+    </section>
+
+    <!-- ============ 1 ============ -->
+    <article class="stage" id="s1" data-sec="1">
+      <div class="stage-num">01</div>
+      <div class="stage-head">
+        <p class="label">Section 1 · 3 min</p>
+        <h2>Create your folder in Orchestrator</h2>
+        <div class="meta"><span class="where">Delegate → Orchestrator</span><span class="chip chip--agent">Delegate</span><span class="chip chip--you">You</span></div>
+      </div>
+      <p class="goal"><b>Goal:</b> an Orchestrator folder named with your ID, created by Delegate in a one-off task.</p>
+      <p>A quick job doesn’t need a project. Start it from Delegate’s home with <b>+ New</b>; it shows under <b>Recents</b>.</p>
+      <ol class="steps">
+        <li>Open <b>UiPath Delegate</b>.
+          <figure class="pq-shot pq-shot--xs"><div class="shot"><img src="Screens/00-delegate-icon.png" alt="The UiPath Delegate shortcut on the desktop: an orange square icon labelled UiPath Delegate" loading="lazy"></div><figcaption><b>1.1</b> <span class="cap">Double-click UiPath Delegate on your desktop, or find it in the Start menu.</span></figcaption></figure>
+          </li>
+        <li>Click <b>+ New</b> at the top left.
+          <figure class="pq-shot"><div class="shot"><img src="Screens/00-delegate-new-model.png" alt="Delegate home with + New at the top left of the sidebar" loading="lazy"></div><figcaption><b>1.2</b> <span class="cap">Start with + New <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+        <li>Set the model to <b>GPT-5.6 Luna</b>, effort <b>Low</b>, and send the prompt.
+          <ul class="sub"><li>Click the model button <span class="n">1</span> in the message box.</li><li>Choose <b>GPT-5.6 Luna</b> <span class="n">2</span>.</li><li>Then set <b>Effort</b> to <b>Low</b> <span class="n">3</span>.</li><li>New chats keep this setting.</li></ul>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/00-delegate-model-menu.png" alt="Delegate model menu open: GPT-5.6 Luna highlighted in the model list, and Effort set to Low at the bottom" loading="lazy"></div><figcaption><b>1.3</b> <span class="cap">Open the model button <span class="n">1</span>, pick GPT-5.6 Luna <span class="n">2</span> and set Effort to Low <span class="n">3</span>.</span></figcaption></figure>
+          <div class="code"><div class="bar"><span>Prompt for Delegate</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>Create an Orchestrator folder named <span class="ph">&lt;ID&gt;</span>. If it already exists, stop and tell me.</pre></div>
+          </li>
+        <li>Approve the cards. <span class="tm">~2 min</span>
+          <ul class="sub"><li>You get two or three. The last one is <b>Create Orchestrator folder</b>.</li><li>On each, check that your ID is in the command <span class="n">1</span>, then click <b>Approve</b> <span class="n">2</span>.</li><li>A card can also show inside the agent’s block, under <b>1 needs your attention</b>. Approve it there.</li></ul>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/00-folder-approve.png" alt="Delegate's Create Orchestrator folder card: the command uip or folders create with the participant ID, and the Approve button" loading="lazy"></div><figcaption><b>1.4</b> <span class="cap">Check that your ID is in the command <span class="n">1</span>, then click Approve <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+      </ol>
+      <div class="note">
+        <span class="label">Expected result</span>
+        <p>Delegate reports the folder created and verified, with its folder key.</p>
+        <figure class="pq-shot"><div class="shot"><img src="Screens/00-folder-result.png" alt="Delegate's reply: the Orchestrator folder was created successfully and verified, with the folder key, status Newly created and other resources unchanged" loading="lazy"></div><figcaption><b>1.5</b> <span class="cap">The folder is created and verified <span class="n">1</span>, with its folder key <span class="n">2</span>.</span></figcaption></figure>
+      </div>
+      <div class="done-row"><button class="done-btn" type="button" data-done="1" aria-pressed="false">Mark section done</button></div>
+    </article>
+
+    <!-- ============ 2 ============ -->
+    <article class="stage" id="s2" data-sec="2">
+      <div class="stage-num">02</div>
+      <div class="stage-head">
+        <p class="label">Section 2 · 5 min</p>
+        <h2>Start a new Delegate project</h2>
+        <div class="meta"><span class="where">Delegate → Projects → New project</span><span class="chip chip--you">You</span></div>
+      </div>
+      <p class="goal"><b>Goal:</b> a Delegate project, <b>Acme Procure Lab</b>, that knows your ID and your rules.</p>
+      <p>A project keeps instructions, files and skills that every chat inside it uses. You set your ID and your rules once, and every prompt after this follows them.</p>
+      <ol class="steps">
+        <li>In the Delegate sidebar, click <b>+</b> next to <b>Projects</b>.
+          <figure class="pq-shot pq-shot--sm"><div class="shot"><img src="Screens/00-project-plus.png" alt="Delegate sidebar with the + button next to Projects outlined" loading="lazy"></div><figcaption><b>2.1</b> <span class="cap">Click + next to Projects <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+        <li>Name the project <code>Acme Procure Lab</code> <span class="n">1</span>.
+          <div class="code"><div class="bar"><span>Project name</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>Acme Procure Lab</pre></div>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/00-np-name.png" alt="New project form, Basics: the Name field with Acme Procure Lab" loading="lazy"></div><figcaption><b>2.2</b> <span class="cap">Type the name <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+        <li>Click <b>Instructions</b> <span class="n">1</span>, then replace the default text with your instructions <span class="n">2</span>.
+          <ul class="sub"><li>Delete all the default text first.</li></ul>
+          <div class="code"><div class="bar"><span>Project instructions</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>My participant ID is <span class="ph">&lt;ID&gt;</span>.
+- Put everything you create in the Orchestrator folder <span class="ph">&lt;ID&gt;</span>.
+- Start every Test Manager project and package name with <span class="ph">&lt;ID&gt;</span>. Data Fabric entity names can’t contain hyphens, so start them with <span class="phk">&lt;KEY&gt;</span>.
+- For UiPath work, use UiPath skills.
+- Use the browser only when a prompt asks you to.
+- Before you create anything, check whether it already exists. If it does, stop and ask me.</pre></div>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/00-np-instructions.png" alt="New project form, Instructions: the project instructions with the participant ID" loading="lazy"></div><figcaption><b>2.3</b> <span class="cap">Instructions <span class="n">1</span>, then your instructions <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+        <li>Click <b>Approval mode</b> <span class="n">1</span>, then pick <b>Full access</b> <span class="n">2</span>.
+          <ul class="sub"><li>Inside this project, Delegate then runs its commands without stopping for a card each time. Your instructions still set the limits: your folder, your ID, check before creating.</li></ul>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/00-np-approval.png" alt="New project form, Approval mode: the list Use default security settings, Manual, Auto, Smart and Full access, with Full access marked" loading="lazy"></div><figcaption><b>2.4</b> <span class="cap">Approval mode <span class="n">1</span>, then Full access <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+        <li>Click <b>Restricted access</b> <span class="n">1</span> and check that its switch is off <span class="n">2</span>.
+          <ul class="sub"><li>If it’s on, click it to switch it off.</li></ul>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/00-np-restricted.png" alt="New project form, Restricted access: the Restricted access switch, off" loading="lazy"></div><figcaption><b>2.5</b> <span class="cap">Restricted access <span class="n">1</span>, switch off <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+        <li>Open <b>Skills</b> <span class="n">1</span>.
+          <ul class="sub"><li>Click the pin on <code>uipath-platform</code> <span class="n">2</span>, <code>uipath-rpa</code> <span class="n">3</span> and <code>uipath-test</code> <span class="n">4</span>.</li><li>A pinned skill loads at the start of every new chat in this project. Delegate doesn’t have to find it first.</li><li>The list is in alphabetical order, so scroll down near the end. A pinned skill turns green.</li><li>Leave the other skills as they are.</li></ul>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/00-np-skills.png" alt="New project form, Skills: uipath-platform, uipath-rpa and uipath-test pinned, their pin buttons green" loading="lazy"></div><figcaption><b>2.6</b> <span class="cap">Skills <span class="n">1</span>, then pin uipath-platform <span class="n">2</span>, uipath-rpa <span class="n">3</span> and uipath-test <span class="n">4</span>.</span></figcaption></figure>
+          </li>
+        <li>Click <b>Create</b> <span class="n">1</span>.
+          <ul class="sub"><li>From now on, start every chat inside this project with <b>+ New</b>.</li></ul>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/00-np-create.png" alt="New project form with the Create button marked at the bottom right" loading="lazy"></div><figcaption><b>2.7</b> <span class="cap">Click Create <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+      </ol>
+      <div class="note">
+        <span class="label">Expected result</span>
+        <p>Your <b>Acme Procure Lab</b> project page opens. Check that:</p>
+        <ul class="checks">
+          <li>The message box shows <b>Full access</b> <span class="n">1</span>.</li>
+          <li>The model is <b>GPT-5.6 Luna, Low</b> <span class="n">2</span>. You change it in section 9.</li>
+        </ul>
+        <figure class="pq-shot"><div class="shot"><img src="Screens/00-np-project-page.png" alt="The Acme Procure Lab project page in Delegate: Full access and the model in the message box" loading="lazy"></div><figcaption><b>2.8</b> <span class="cap">Full access <span class="n">1</span> and the model <span class="n">2</span>.</span></figcaption></figure>
+      </div>
+      <div class="done-row"><button class="done-btn" type="button" data-done="2" aria-pressed="false">Mark section done</button></div>
+    </article>
+
+    <!-- ============ 3 ============ -->
+    <article class="stage" id="s3" data-sec="3">
+      <div class="stage-num">03</div>
+      <div class="stage-head">
+        <p class="label">Section 3 · 3 min</p>
+        <h2>Create the Test Manager project with Delegate</h2>
+        <div class="meta"><span class="where">Delegate → Test Manager</span><span class="chip chip--agent">Delegate</span><span class="chip chip--you">You</span></div>
+      </div>
+      <p class="goal"><b>Goal:</b> an empty Test Manager project for your lab, created by Delegate from one sentence.</p>
+      <ol class="steps">
+        <li>In your <b>Acme Procure Lab</b> project, click <b>+ New</b> <span class="n">1</span>. <span class="tm">~2 min</span>
+          <ul class="sub"><li>Paste the prompt into the message box <span class="n">2</span>.</li><li>Send.</li></ul>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/01-project-new.png" alt="Delegate project page: + New at the top left and the message box in the middle" loading="lazy"></div><figcaption><b>3.1</b> <span class="cap">Click + New <span class="n">1</span>, then paste the prompt into the message box <span class="n">2</span>. The send arrow appears once you type.</span></figcaption></figure>
+          <div class="code"><div class="bar"><span>Prompt 1 for Delegate</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>Create a Test Manager project named <span class="ph">&lt;ID&gt;</span>-Acme-Procure with the project key <span class="phk">&lt;KEY&gt;</span>.</pre></div>
+          <ul class="sub"><li>The key is your ID in capitals without hyphens. Test Manager needs one, and Delegate won’t guess it.</li><li>A spinner next to the chat name means Delegate is still working.</li></ul>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/01-delegate-plan.png" alt="Delegate project chat: the conversation Create Test Manager project in the sidebar with a spinner, and 1 agent, 1 running" loading="lazy"></div><figcaption><b>3.2</b> <span class="cap">While Delegate works, your chat shows a spinner <span class="n">1</span> and a sub-agent running <span class="n">2</span>.</span></figcaption></figure>
+          <div class="note">
+            <span class="label">Expected result</span>
+            <p>Delegate replies with the project’s name, key and ID. If the project already exists, it says so and doesn’t create a duplicate.</p>
+            <figure class="pq-shot"><div class="shot"><img src="Screens/01-project-created.png" alt="Delegate's reply: the Test Manager project with its name, project key and project ID" loading="lazy"></div><figcaption><b>3.3</b> <span class="cap">Your project’s name <span class="n">1</span>, key <span class="n">2</span> and ID <span class="n">3</span>.</span></figcaption></figure>
+          </div>
+          </li>
+        <li>Open <a href="https://staging.uipath.com/cscommercialagenticworkshops/CSAgenticLab/testmanager_/projects?active=All">Test Manager → All projects</a> <span class="n">1</span>.
+          <ul class="sub"><li>You see your project <code><span class="ph">&lt;ID&gt;</span>-Acme-Procure</code> <span class="n">2</span>, with its key.</li></ul>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/01-tm-projects.png" alt="Test Manager Projects page, All projects tab, with the Acme-Procure project card and its key" loading="lazy"></div><figcaption><b>3.4</b> <span class="cap">All projects <span class="n">1</span>: your new project <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+      </ol>
+      <div class="done-row"><button class="done-btn" type="button" data-done="3" aria-pressed="false">Mark section done</button></div>
+    </article>
+
+    <!-- ============ 4 ============ -->
+    <article class="stage" id="s4" data-sec="4">
+      <div class="stage-num">04</div>
+      <div class="stage-head">
+        <p class="label">Section 4 · 12 min</p>
+        <h2>Create the requirements with Delegate</h2>
+        <div class="meta"><span class="where">Delegate → Test Manager</span><span class="chip chip--agent">Delegate</span><span class="chip chip--you">You</span></div>
+      </div>
+      <p class="goal"><b>Goal:</b> the five requirements Delegate proposes and you approve, a smoke test, and the Smoke and Regression test sets.</p>
+      <ol class="steps">
+        <li>In the same chat, attach <b>only</b> the user stories and send: <span class="tm">~2 min</span>
+          <ul class="sub"><li>Click <b>+</b> <span class="n">1</span> → <b>Attach files</b> <span class="n">2</span> → <code>PROC_user_stories_export.csv</code>, and only the CSV.</li><li>Paste the prompt.</li><li>Send with the arrow.</li><li>No approvals to click.</li></ul>
+          <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/01-attach-menu.png" alt="The Delegate message box with the + button and its menu open, Attach files at the top" loading="lazy"></div><figcaption><b>4.1</b> <span class="cap">Click + <span class="n">1</span>, then Attach files <span class="n">2</span>, and pick the CSV.</span></figcaption></figure>
+          <div class="code"><div class="bar"><span>Prompt 2 for Delegate</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>Read the attached user stories and propose how to organize them as requirements in <span class="ph">&lt;ID&gt;</span>-Acme-Procure. Group related stories and keep each story's acceptance criteria as written. Show me the list first; don't create anything yet.</pre></div>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/01-prompt2-ready.png" alt="Delegate message box ready to send: the prompt with the participant ID, PROC_user_stories_export.csv attached, and the send arrow" loading="lazy"></div><figcaption><b>4.2</b> <span class="cap">Everything set: the prompt <span class="n">1</span> with the CSV attached <span class="n">2</span>. Send with the arrow <span class="n">3</span>.</span></figcaption></figure>
+          <div class="note">
+            <span class="label">Expected result</span>
+            <p>Delegate shows a list and creates nothing yet. In the dry run it proposed four requirements, each with its stories’ acceptance criteria as written:</p>
+            <div class="tw"><table>
+              <thead><tr><th>Proposed requirement</th><th>Stories</th></tr></thead>
+              <tbody>
+                <tr><td>Purchase Request Capture and Vendor Validation</td><td>PROC-101, PROC-102</td></tr>
+                <tr><td>Vendor Eligibility and Request Rejection</td><td>PROC-103</td></tr>
+                <tr><td>Approval Routing by Purchase Amount</td><td>PROC-104, PROC-105, PROC-106</td></tr>
+                <tr><td>Approval Work Management and Request Tracking</td><td>PROC-107, PROC-108</td></tr>
+              </tbody>
+            </table></div>
+            <p>It ends with: <i>No Test Manager requirements or test cases were created.</i></p>
+          </div>
+          </li>
+        <li>Review the proposal. <span class="tm">~3 min</span>
+          <ul class="sub"><li>Your proposal can differ: Delegate may group the stories another way or name them differently.</li><li>Whatever it proposed, send this reply. Everyone gets the same five requirements, so the next sections match your screen.</li></ul>
+          <div class="override"><span class="ov-i" aria-hidden="true">!</span><p><b>Don’t accept Delegate’s proposal.</b> Don’t reply yes or click its suggested options. Copy and send the reply below instead.</p></div>
+          <div class="code"><div class="bar"><span>Send this reply instead</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>Create these five requirements, and keep each story's acceptance criteria as written:
+- Purchase Request Capture and Vendor Validation: PROC-101, PROC-102
+- Vendor Eligibility and Request Rejection: PROC-103
+- Approval Routing by Purchase Amount: PROC-104, PROC-105, PROC-106
+- Approval Inbox by Role: PROC-107
+- Request Status and History: PROC-108</pre></div>
+          <div class="note">
+            <span class="label">Expected result</span>
+            <p>Delegate creates and checks the five requirements, about 2 minutes in the dry run, and lists each with its stories and its Test Manager key.</p>
+            <figure class="pq-shot"><div class="shot"><img src="Screens/01-requirements-created.png" alt="Delegate's reply: a table of the five requirements created in Test Manager, with their stories and Test Manager keys 1 to 5" loading="lazy"></div><figcaption><b>4.3</b> <span class="cap">Your five requirements with their stories <span class="n">1</span>, and the key Test Manager gave each one <span class="n">2</span>.</span></figcaption></figure>
+          </div>
+          </li>
+        <li>Ask for a smoke test and the test sets: <span class="tm">~1 min</span>
+          <div class="code"><div class="bar"><span>Prompt 3 for Delegate</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>Propose one short smoke test named Submit a small purchase request, for the most basic happy path, with one role and a few steps, and the test sets you would recommend. Show me first; don't create anything yet.</pre></div>
+          <div class="note">
+            <span class="label">Expected result</span>
+            <p>Delegate proposes <i>Submit a small purchase request</i> and creates nothing yet: the Requester fills in New request, submits it and checks that it is auto-approved. In the dry run it recommended two test sets, Smoke and an empty Regression. Yours may suggest more.</p>
+            <figure class="pq-shot"><div class="shot"><img src="Screens/01-testsets-proposed.png" alt="Delegate's proposal: five steps with the values for an ergonomic chair at $1,200 from Brightline Office Supply, a table recommending the Smoke and Regression test sets, and the line No test case or test set has been created" loading="lazy"></div><figcaption><b>4.4</b> <span class="cap">The proposed steps and values <span class="n">1</span>, the two test sets <span class="n">2</span>, and nothing created yet <span class="n">3</span>.</span></figcaption></figure>
+          </div>
+          </li>
+        <li>Review the proposal. <span class="tm">~2 min</span>
+          <ul class="sub"><li>Your proposal can differ: Delegate may name the test or the sets differently, or suggest more sets.</li><li>Whatever it proposed, send this reply. It spells out the test’s steps, with an amount under $5,000 so the request is auto-approved, and keeps only the two sets the next sections use: Smoke and an empty Regression.</li></ul>
+          <div class="override"><span class="ov-i" aria-hidden="true">!</span><p><b>Don’t accept Delegate’s proposal.</b> Don’t reply yes or click its suggested options. Copy and send the reply below instead.</p></div>
+          <div class="code"><div class="bar"><span>Send this reply instead</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>Create Submit a small purchase request, linked to the requirements Purchase Request Capture and Vendor Validation and Approval Routing by Purchase Amount, with these four steps:
+1. As the Requester, open New request.
+2. Enter title Ergonomic chair, vendor Brightline Office Supply, category Office supplies, amount 1200, cost center CC-1234, a needed-by date next month and a one-line justification.
+3. Submit the request.
+4. Check that the confirmation shows a request ID and the approval route Auto-approved.
+Then create two test sets: Smoke, with this test case, and an empty one called Regression. If a step fails to save, retry it on the same test case; don't create a new one.</pre></div>
+          <ul class="sub"><li>If Delegate stops after creating the test case without its steps, reply: <i>Yes, add the four steps to the existing test case, then create the two test sets.</i></li></ul>
+          <div class="note">
+            <span class="label">Expected result</span>
+            <p>Delegate creates and checks the test case, then the two test sets, about 2 minutes in the dry run, and lists each with its Test Manager key.</p>
+            <figure class="pq-shot"><div class="shot"><img src="Screens/01-smoke-created.png" alt="Delegate's reply: the test case Submit a small purchase request with four steps and two requirement links, the Smoke test set containing it, and the empty Regression test set, each with its Test Manager key" loading="lazy"></div><figcaption><b>4.5</b> <span class="cap">Your smoke test with its four steps and requirement links <span class="n">1</span>, the Smoke set holding it <span class="n">2</span>, and the empty Regression set <span class="n">3</span>.</span></figcaption></figure>
+          </div>
+          </li>
+        <li>In Test Manager, open <code><span class="ph">&lt;ID&gt;</span>-Acme-Procure</code>.
+          <ul class="sub"><li>Check <b>Requirements</b>, <b>Test Cases</b> and <b>Test Sets</b>.</li></ul>
+          
+          <ul class="sub"><li>Delegate’s last line can sound as if nothing happened. Its sub-agents did the work: click <b>1 agent</b> or <b>2 agents</b> to see what they created.</li></ul>
+          </li>
+      </ol>
+      <div class="note">
+        <span class="label">Expected result</span>
+        <p><b>Requirements</b> lists your five requirements, each with its user stories' acceptance criteria, including <b>Approval Routing by Purchase Amount</b> (PROC-104 to PROC-106). <b>Test Cases</b> has your smoke test. <b>Test Sets</b> shows Smoke (with that test) and an empty Regression.</p>
+        <figure><div class="shot"><img src="Screens/01-requirements-result.png" alt="Test Manager Requirements page, 1 to 5 of 5: the five requirements Delegate created, with Approval Routing by Purchase Amount marked" loading="lazy"></div><figcaption><b>4.6</b> <span class="cap">In Requirements <span class="n">1</span>, your five requirements, including Approval Routing by Purchase Amount <span class="n">2</span>.</span></figcaption></figure>
+      </div>
+      <div class="done-row"><button class="done-btn" type="button" data-done="4" aria-pressed="false">Mark section done</button></div>
+    </article>
+
+    <!-- ============ 5 ============ -->
+    <article class="stage" id="s5" data-sec="5">
+      <div class="stage-num">05</div>
+      <div class="stage-head">
+        <p class="label">Section 5 · 7 min</p>
+        <h2>Sharpen the routing requirement</h2>
+        <div class="meta"><span class="where">Test Manager → your routing requirement → Evaluate quality</span><span class="chip chip--you">You</span><span class="chip chip--agent">Autopilot</span></div>
+      </div>
+      <p class="goal"><b>Goal:</b> your routing requirement gets the exact boundary values a tester needs, taken from the BRD, in about a minute.</p>
+      <p>The routing stories give ranges: under $5,000, $5,000 up to $49,999.99, $50,000 and above. A tester needs exact values to type. Autopilot can add them.</p>
+      <ol class="steps">
+        <li>Open <b>Requirements</b> <span class="n">1</span> → <b>Approval Routing by Purchase Amount</b> <span class="n">2</span>, the requirement made from PROC-104 to PROC-106.
+          <figure class="pq-shot"><div class="shot"><img src="Screens/02-requirements-list.png" alt="Test Manager Requirements list with the key of Approval Routing by Purchase Amount marked" loading="lazy"></div><figcaption><b>5.1</b> <span class="cap">Requirements <span class="n">1</span> → the key of Approval Routing by Purchase Amount <span class="n">2</span>.</span></figcaption></figure>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/02-routing-requirement.png" alt="Test Manager requirement page Approval Routing by Purchase Amount, with its three stories and acceptance criteria" loading="lazy"></div><figcaption><b>5.2</b> <span class="cap">The requirement opens, with its three stories and their acceptance criteria.</span></figcaption></figure>
+          <ul class="sub"><li>You stay on this requirement for section 6.</li></ul>
+          </li>
+        <li>Click <b>Optimize coverage</b> <span class="n">1</span>, then <b>Evaluate quality</b> <span class="n">2</span>.
+          <figure class="pq-shot"><div class="shot"><img src="Screens/02-optimize-coverage-button.png" alt="Top of the Approval Routing by Purchase Amount requirement page: Autonomous Exploration, Optimize coverage and Assign test case buttons, with Optimize coverage marked" loading="lazy"></div><figcaption><b>5.3</b> <span class="cap">Your routing requirement, with Optimize coverage <span class="n">1</span> at the top right.</span></figcaption></figure>
+          <ul class="sub"><li>Or use the <b>Evaluate quality</b> link right above the description.</li></ul>
+          <figure class="pq-shot pq-shot--sm"><div class="shot"><img src="Screens/03-optimize-coverage.png" alt="Optimize coverage panel with three options: Evaluate quality, Generate tests, Find obsolete tests" loading="lazy"></div><figcaption><b>5.4</b> <span class="cap">Choose Evaluate quality <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+        <li>Add the BRD and click <b>Next</b>.
+          <ul class="sub"><li>Click <b>Add a file</b> <span class="n">1</span> → <code>Acme_Procure_BRD_v1.2.pdf</code>.</li><li>Check that it is ticked <span class="n">2</span>.</li><li>Its section 5.3, <i>Approval routing by amount</i>, has the routing rule.</li></ul>
+          <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/02-brd-added.png" alt="Provide additional context panel: Add a file link, and the BRD PDF listed and ticked" loading="lazy"></div><figcaption><b>5.5</b> <span class="cap">Click Add a file <span class="n">1</span> and check the BRD is ticked <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+        <li>Keep the guidance <span class="n">1</span> and the model <span class="n">2</span>. <span class="tm">~1 min</span>
+          <ul class="sub"><li>Click <b>Evaluate quality</b> <span class="n">3</span>.</li><li>You get about 15 suggestions, 10 per page.</li></ul>
+          <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/02-evaluate-options.png" alt="Provide additional guidance panel: the default guidance text, the model Claude Sonnet 5.5, and the Back and Evaluate quality buttons" loading="lazy"></div><figcaption><b>5.6</b> <span class="cap">Keep the default guidance <span class="n">1</span> and the model <span class="n">2</span>, then click Evaluate quality <span class="n">3</span>.</span></figcaption></figure>
+          </li>
+        <li>Keep one suggestion: <b>Define Exact Threshold Boundary Cases</b> <span class="n">1</span>.
+          <ul class="sub"><li>Your list can name or order it differently. Keep the one that gives exact boundary amounts.</li><li>Skip the rest. Each one needs its own click, and one is enough for this lab.</li></ul>
+          <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/02-suggestions-picked.png" alt="Enhancement suggestions list, 1 to 10 of 15, with Define Exact Threshold Boundary Cases marked at the top" loading="lazy"></div><figcaption><b>5.7</b> <span class="cap">The one to keep <span class="n">1</span>.</span></figcaption></figure>
+          <ul class="sub"><li>Open it, check its four values against the routing rule and click <b>Add to Requirement</b> <span class="n">2</span>. Autopilot adds it to the description.</li></ul>
+          <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/02-add-to-requirement.png" alt="Details of Define Exact Threshold Boundary Cases: 4,999.99 Auto-approved, 5,000.00 and 49,999.99 Manager, 50,000.00 Manager + Finance, and the Add to Requirement link" loading="lazy"></div><figcaption><b>5.8</b> <span class="cap">Open it <span class="n">1</span>: its details give the four boundary values: $4,999.99 Auto-approved, $5,000.00 and $49,999.99 Manager, $50,000.00 Manager + Finance. Click Add to Requirement <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+        <li>Read the description again. Could you write a test for each boundary now?
+          </li>
+      </ol>
+      <div class="note">
+        <span class="label">Expected result</span>
+        <p>Below the three stories, the description now has a boundary section that names the exact values to test, from $0.01 to $50,000.01: just below, at and just above each threshold. The BRD is now attached to the requirement. In section 6, you keep a test at each threshold.</p>
+        <figure><div class="shot"><img src="Screens/02-testable-requirement.png" alt="Approval Routing by Purchase Amount requirement: the three stories, the added Define Exact Threshold Boundary Values section listing 0.01, 4,999.99, 5,000.00, 5,000.01, 49,999.99, 50,000.00 and 50,000.01, and the BRD PDF under Attachments" loading="lazy"></div><figcaption><b>5.9</b> <span class="cap">The boundary values Autopilot added <span class="n">1</span>, and the BRD, now attached to the requirement <span class="n">2</span>.</span></figcaption></figure>
+      </div>
+      <div class="done-row"><button class="done-btn" type="button" data-done="5" aria-pressed="false">Mark section done</button></div>
+    </article>
+
+    <!-- ============ 6 ============ -->
+    <article class="stage" id="s6" data-sec="6">
+      <div class="stage-num">06</div>
+      <div class="stage-head">
+        <p class="label">Section 6 · 11 min</p>
+        <h2>Add the boundary tests</h2>
+        <div class="meta"><span class="where">Test Manager → your routing requirement → Optimize coverage → Generate tests</span><span class="chip chip--you">You</span><span class="chip chip--agent">Autopilot</span></div>
+      </div>
+      <p class="goal"><b>Goal:</b> your approval routing requirement has a test at each threshold, written by Autopilot from the signed policy.</p>
+      <p>Your routing requirement now names its boundaries. Autopilot proposes tests for them from the signed policy, and you keep three.</p>
+      <ol class="steps">
+        <li>On the same routing requirement, click <b>Optimize coverage</b> <span class="n">1</span> → <b>Generate tests</b> <span class="n">2</span>.
+          <figure class="pq-shot"><div class="shot"><img src="Screens/02-optimize-coverage-button.png" alt="Top of the Approval Routing by Purchase Amount requirement page: Autonomous Exploration, Optimize coverage and Assign test case buttons, with Optimize coverage marked" loading="lazy"></div><figcaption><b>6.1</b> <span class="cap">Click Optimize coverage <span class="n">1</span>.</span></figcaption></figure>
+          <figure class="pq-shot pq-shot--sm"><div class="shot"><img src="Screens/02-optimize-generate-tests.png" alt="Optimize coverage dialog: Evaluate quality, Generate tests and Find obsolete tests, with Generate tests marked" loading="lazy"></div><figcaption><b>6.2</b> <span class="cap">Click Generate tests <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+        <li>Add the policy and click <b>Next</b> <span class="n">2</span>.
+          <ul class="sub"><li>Click <b>Add a file</b> → <code>FIN-POL-007_Purchase_Approval_Policy.pdf</code>.</li><li>Check that it is ticked <span class="n">1</span>.</li><li>The BRD from section 5 is listed too. Leave it unticked.</li></ul>
+          <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/03-policy-added.png" alt="Provide additional context panel: the policy PDF ticked, the BRD PDF listed and unticked, and the Next button" loading="lazy"></div><figcaption><b>6.3</b> <span class="cap">Tick the policy <span class="n">1</span>, then click Next <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+        <li>Keep the default instruction <span class="n">1</span> and the model <span class="n">2</span>. <span class="tm">1–2 min</span>
+          <ul class="sub"><li>Click <b>Generate tests</b> <span class="n">3</span>.</li><li>You can close the panel. Test Manager tells you when it’s done.</li></ul>
+          <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/02-evaluate-options.png" alt="Provide additional guidance panel: the default guidance text, the model Claude Sonnet 5.5, and the Back and continue buttons" loading="lazy"></div><figcaption><b>6.4</b> <span class="cap">Keep the default instruction <span class="n">1</span> and the model <span class="n">2</span>, then click Generate tests <span class="n">3</span>.</span></figcaption></figure>
+          </li>
+        <li>Tick these three.
+          <ul class="sub"><li><span class="num">$4,999.99</span>, just below the first threshold → Auto-approved <span class="n">1</span></li><li>Exactly <span class="num">$5,000</span> → Manager <span class="n">2</span></li><li>Exactly <span class="num">$50,000</span> → Manager + Finance <span class="n">3</span></li><li>Click <b>Create tests (3)</b> <span class="n">4</span>.</li><li>You get about 20, 10 per page, all following the policy. These three are the simplest, one at each threshold.</li><li>Click the checkbox itself, not the row.</li></ul>
+          <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/04-generated-tests.png" alt="Generate tests panel, 1 to 10 of 20: the 4,999.99, exactly 5,000 and exactly 50,000 tests ticked, and the Create tests (3) button" loading="lazy"></div><figcaption><b>6.5</b> <span class="cap">Tick the three <span class="n">1</span><span class="n">2</span><span class="n">3</span> and click Create tests (3) <span class="n">4</span>.</span></figcaption></figure>
+          <ul class="sub"><li>Open the <b>Test Cases</b> tab <span class="n">5</span>. It shows (4): your three new tests and the smoke test.</li></ul>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/04-tests-created.png" alt="Top of the routing requirement page with the Test Cases (4) tab marked" loading="lazy"></div><figcaption><b>6.6</b> <span class="cap">Test Cases (4) <span class="n">5</span>: your three boundary tests and the smoke test.</span></figcaption></figure>
+          </li>
+      </ol>
+      <div class="note">
+        <span class="label">Expected result</span>
+        <p>Your routing requirement has three boundary tests, one at each threshold, next to the smoke test.</p>
+        <figure><div class="shot"><img src="Screens/04-boundary-result.png" alt="The routing requirement's Test Cases tab, 1 to 4 of 4: the three boundary tests for Manager + Finance, Manager and auto-approval, and the smoke test Submit a small purchase request" loading="lazy"></div><figcaption><b>6.7</b> <span class="cap">The three boundary tests <span class="n">1</span> and the smoke test <span class="n">2</span> on the routing requirement.</span></figcaption></figure>
+      </div>
+      <div class="done-row"><button class="done-btn" type="button" data-done="6" aria-pressed="false">Mark section done</button></div>
+    </article>
+
+    <!-- ============ 7 ============ -->
+    <article class="stage" id="s7" data-sec="7">
+      <div class="stage-num">07</div>
+      <div class="stage-head">
+        <p class="label">Section 7 · 3 min</p>
+        <h2>Fill Regression with Delegate</h2>
+        <div class="meta"><span class="where">Delegate → Test Manager → Regression</span><span class="chip chip--agent">Delegate</span><span class="chip chip--you">You</span></div>
+      </div>
+      <p class="goal"><b>Goal:</b> the Regression set holds your three boundary tests. Delegate finds them first, and you confirm before it changes anything.</p>
+      <p>A test set decides which tests run together. Instead of picking the tests by hand, ask Delegate.</p>
+      <ol class="steps">
+        <li>In your Delegate project, click <b>+ New</b> and send: <span class="tm">~1 min</span>
+          <div class="code"><div class="bar"><span>Prompt for Delegate</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>List the last 3 test cases Autopilot generated in the Test Manager project <span class="ph">&lt;ID&gt;</span>-Acme-Procure: the ones labeled autopilot-generated, with their keys and names. I want to add them to the Regression test set. Show me the list first; don’t change anything yet.</pre></div>
+          <ul class="sub"><li>Every test Autopilot wrote in section 6 carries the label <i>autopilot-generated</i>. The smoke test doesn’t, so it stays out.</li></ul>
+          <div class="note">
+            <span class="label">Expected result</span>
+            <p>Delegate lists your three boundary tests, with their keys and names, in under a minute in the dry run. It changes nothing yet.</p>
+            <figure class="pq-shot"><div class="shot"><img src="Screens/06-autopilot-tests-listed.png" alt="Delegate reply: a table of the three test cases labeled autopilot-generated, with keys and names, and the line No changes were made to the Regression test set" loading="lazy"></div><figcaption><b>7.1</b> <span class="cap">The three tests Autopilot generated <span class="n">1</span>, and nothing changed yet <span class="n">2</span>.</span></figcaption></figure>
+          </div>
+          </li>
+        <li>Check the list: the three boundary tests from section 6, and not the smoke test.
+          <ul class="sub"><li>Then send the reply below.</li></ul>
+          <div class="code"><div class="bar"><span>Reply to Delegate</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>Add these 3 test cases to the Regression test set. Don’t add any other test case. Then list what Regression holds.</pre></div>
+          <div class="note">
+            <span class="label">Expected result</span>
+            <p>Delegate adds the three tests to Regression, in under a minute in the dry run, and lists what the set holds.</p>
+            <figure class="pq-shot"><div class="shot"><img src="Screens/06-regression-filled.png" alt="Delegate reply: Regression now contains exactly three test cases, keys :10, :11 and :12, and No other test case was added" loading="lazy"></div><figcaption><b>7.2</b> <span class="cap">Regression holds exactly the three tests <span class="n">1</span>, and nothing else <span class="n">2</span>.</span></figcaption></figure>
+          </div>
+          </li>
+        <li>Open <a href="https://staging.uipath.com/cscommercialagenticworkshops/CSAgenticLab/testmanager_/projects?active=All">Test Manager</a> and your project <code><span class="ph">&lt;ID&gt;</span>-Acme-Procure</code>.
+          <ul class="sub"><li>Click <b>Test Sets</b> <span class="n">1</span>.</li></ul>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/06-tm-testsets-menu.png" alt="Test Manager Test Cases page with Test Sets marked in the left menu" loading="lazy"></div><figcaption><b>7.3</b> <span class="cap">Click Test Sets <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+        <li>Open <b>Regression</b> <span class="n">1</span>.
+          <figure class="pq-shot"><div class="shot"><img src="Screens/06-tm-testsets-list.png" alt="Test Sets list with Regression and Smoke; the Regression key is marked" loading="lazy"></div><figcaption><b>7.4</b> <span class="cap">Click the key of Regression <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+        <li>Go to <b>Test Cases</b> <span class="n">1</span>.
+          <ul class="sub"><li>If it still shows 0, reload the page.</li></ul>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/06-tm-regression-tabs.png" alt="Regression test set Overview with the Test Cases tab marked" loading="lazy"></div><figcaption><b>7.5</b> <span class="cap">Open the Test Cases tab <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+      </ol>
+      <div class="note">
+        <span class="label">Expected result</span>
+        <p>Delegate lists the three boundary tests it added. In Test Manager, Regression holds the same three, and the smoke test stays in Smoke only.</p>
+        <figure><div class="shot"><img src="Screens/06-tm-regression-tests.png" alt="Regression test set, Test Cases tab: Static Assignment (3) with the three boundary tests" loading="lazy"></div><figcaption><b>7.6</b> <span class="cap">Static Assignment (3) <span class="n">1</span>: your three boundary tests <span class="n">2</span>.</span></figcaption></figure>
+      </div>
+      <div class="done-row"><button class="done-btn" type="button" data-done="7" aria-pressed="false">Mark section done</button></div>
+    </article>
+
+    <!-- ============ 8 ============ -->
+    <article class="stage" id="s8" data-sec="8">
+      <div class="stage-num">08</div>
+      <div class="stage-head">
+        <p class="label">Section 8 · 8 min</p>
+        <h2>Create the test data with Delegate</h2>
+        <div class="meta"><span class="where">Delegate → Test Manager → Data Fabric</span><span class="chip chip--agent">Delegate</span><span class="chip chip--you">You</span></div>
+      </div>
+      <p class="goal"><b>Goal:</b> one Data Fabric record for each of your three boundary tests, with the route the policy requires.</p>
+      <p>Your automation in section 9 reads these records: each test case reads its own. The expected routes come from the signed policy and the vendor from the vendor list, not from the app.</p>
+      <ol class="steps">
+        <li>In your project, click <b>+ New</b>. <span class="tm">~2 min</span>
+          <ul class="sub"><li>Attach <code>FIN-POL-007_Purchase_Approval_Policy.pdf</code>, then <code>Vendor_master_list.csv</code>, from the source kit.</li><li>Delegate takes one file per pick.</li><li>Send:</li></ul>
+          <div class="code"><div class="bar"><span>Prompt for Delegate</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>List the 3 test cases in the Regression test set of the Test Manager project <span class="ph">&lt;ID&gt;</span>-Acme-Procure, with their keys and the amount each one tests. For each one, propose a test data record: the amount, the approval route the attached policy requires, the VendorId of the first Active vendor in the attached vendor list, and that vendor exactly as the app’s Vendor dropdown shows it: its name, then its id in brackets, for example Brightline Office Supply (V-1001), and a one-line business justification. Show me the list first; don’t create anything yet.</pre></div>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/05-testdata-prompt.png" alt="Delegate message box with the test data prompt, the policy PDF and the vendor list CSV attached, and the send arrow" loading="lazy"></div><figcaption><b>8.1</b> <span class="cap">The prompt <span class="n">1</span>, the policy and the vendor list attached <span class="n">2</span>. Send with the arrow <span class="n">3</span>.</span></figcaption></figure>
+          <div class="note">
+            <span class="label">Expected result</span>
+            <p>Delegate lists the three tests in Regression with their keys and amounts, and proposes a record for each, all with vendor V-1001 and its dropdown text, Brightline Office Supply (V-1001), in under half a minute in the dry run. It creates nothing yet. It may word the routes as the policy does: auto-approved, line manager, line manager then Finance.</p>
+            <figure class="pq-shot"><div class="shot"><img src="Screens/05-testdata-proposal.png" alt="Delegate reply: a table of the three Regression test cases with key, name, amount tested, policy-required approval route and proposed VendorId V-1001, and the line No data records were created or changed" loading="lazy"></div><figcaption><b>8.2</b> <span class="cap">One proposed record per test case <span class="n">1</span>, and nothing created yet <span class="n">2</span>.</span></figcaption></figure>
+          </div>
+          </li>
+        <li>Check each route against the policy.
+          <ul class="sub"><li><span class="num">$4,999.99</span> → Auto-approved</li><li>Exactly <span class="num">$5,000</span> → Manager</li><li>Exactly <span class="num">$50,000</span> → Manager + Finance</li><li>Your reply turns the policy wording into the route names the app shows.</li></ul>
+          <div class="override"><span class="ov-i" aria-hidden="true">!</span><p><b>Don’t accept Delegate’s proposal.</b> Don’t reply yes or click its suggested options. Copy and send the reply below instead.</p></div>
+          <div class="code"><div class="bar"><span>Send this reply instead</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>Create a Data Fabric entity named <span class="phk">&lt;KEY&gt;</span>PurchaseRequests at tenant level, not in a folder. The name is yours, so it doesn’t collide with anyone else’s.
+- Fields: TestCaseKey (text), ParticipantId (text), Title (text), VendorId (text), Vendor (text, the dropdown text you proposed), Justification (text), Amount (decimal), CostCenter (text), ExpectedRoute (text).
+- Add the 3 records you proposed, one per test case, with its test case key, ParticipantId <span class="ph">&lt;ID&gt;</span> and CostCenter CC-1234.
+- ExpectedRoute is the route the policy requires: Auto-approved, Manager, or Manager + Finance.
+Then list the records.</pre></div>
+          <div class="note">
+            <span class="label">Expected result</span>
+            <p>Creating an entity changes the schema, so Delegate stops once more: it shows the entity, its folder, its fields and the three records, with the route names the app shows, and asks you to approve.</p>
+            <figure class="pq-shot"><div class="shot"><img src="Screens/05-testdata-approval.png" alt="Delegate asks for approval: entity name, folder scope and key, seven fields, and the three records with ExpectedRoute Auto-approved, Manager and Manager + Finance" loading="lazy"></div><figcaption><b>8.3</b> <span class="cap">The entity in your folder <span class="n">1</span>, the three records with the app’s route names <span class="n">2</span>, and the request to approve <span class="n">3</span>.</span></figcaption></figure>
+          </div>
+          </li>
+        <li>Check the three records, then approve:
+          <div class="code"><div class="bar"><span>Reply to Delegate</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>Approved. Create the entity and the three records.</pre></div>
+          <div class="note">
+            <span class="label">Expected result</span>
+            <p>Delegate creates the entity in your folder, adds the three records and checks them, in under a minute in the dry run.</p>
+            <figure class="pq-shot"><div class="shot"><img src="Screens/05-testdata-created.png" alt="Delegate reply: the folder-scoped entity with its name, ID, scope and folder key, the three records, and Verification returned 3 records, with no failures" loading="lazy"></div><figcaption><b>8.4</b> <span class="cap">The entity in your folder <span class="n">1</span>, its three records <span class="n">2</span>, checked with no failures <span class="n">3</span>.</span></figcaption></figure>
+          </div>
+          </li>
+        <li>Open your records in <a href="https://staging.uipath.com/cscommercialagenticworkshops/CSAgenticLab/datafabric_/entities">Data Fabric → Entities</a>.
+          <ul class="sub"><li>You see your entity <code><span class="phk">&lt;KEY&gt;</span>PurchaseRequests</code> <span class="n">1</span> in the list, in your folder <span class="n">2</span>.</li></ul>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/05-df-entities.png" alt="Data Fabric Entities list with the PurchaseRequests entity located in the participant folder" loading="lazy"></div><figcaption><b>8.5</b> <span class="cap">Your entity <span class="n">1</span>, in your folder <span class="n">2</span>.</span></figcaption></figure>
+          <ul class="sub"><li>Open it → <b>Data</b> <span class="n">1</span>.</li></ul>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/05-df-entity-tabs.png" alt="The entity Overview with its fields diagram, and the Data tab marked" loading="lazy"></div><figcaption><b>8.6</b> <span class="cap">Open the Data tab <span class="n">1</span>.</span></figcaption></figure>
+          <ul class="sub"><li>You see the three records <span class="n">1</span>, one per test case.</li></ul>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/05-df-records.png" alt="Entity Data tab with three records, test case keys :12, :11 and :10, vendor V-1001" loading="lazy"></div><figcaption><b>8.7</b> <span class="cap">Three records <span class="n">1</span>, one per test case key.</span></figcaption></figure>
+          </li>
+        <li>Check that the record for exactly $50,000 says <b>Manager + Finance</b>.
+          </li>
+      </ol>
+      <div class="note">
+        <span class="label">Expected result</span>
+        <p>Your entity holds three records, one per boundary test, each with its test case key, your ID, vendor V-1001 and the route the policy requires. The $50,000 record says <b>Manager + Finance</b>.</p>
+      </div>
+      <div class="done-row"><button class="done-btn" type="button" data-done="8" aria-pressed="false">Mark section done</button></div>
+    </article>
+
+    <!-- ============ 9 ============ -->
+    <article class="stage" id="s9" data-sec="9">
+      <div class="stage-num">09</div>
+      <div class="stage-head">
+        <p class="label">Section 9 · 45 min</p>
+        <h2>Automate your test cases with Delegate</h2>
+        <div class="meta"><span class="where">Delegate → Studio project → Orchestrator → Test Manager</span><span class="chip chip--agent">Delegate</span><span class="chip chip--you">You</span></div>
+      </div>
+      <p class="goal"><b>Goal:</b> your three boundary tests, automated and linked to their test cases in Test Manager.</p>
+      <p>This is the longest wait of the day. The facilitator presents while Delegate works.</p>
+      <ol class="steps">
+        <li>In Delegate, switch the model to <b>GPT-5.6 Terra</b> and the effort from <b>Low</b> to <b>Medium</b>.
+          <ul class="sub"><li>Click the model under the chat box <span class="n">1</span>.</li><li>Pick <b>GPT-5.6 Terra</b> <span class="n">2</span>.</li><li>Click <b>Effort</b> <span class="n">3</span>.</li></ul>
+          <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/06-model-picker.png" alt="Delegate model picker: model list with GPT-5.6 Terra marked, the Effort row set to Low, and the model button under the chat box" loading="lazy"></div><figcaption><b>9.1</b> <span class="cap">Open the model picker <span class="n">1</span>, pick GPT-5.6 Terra <span class="n">2</span>, then click Effort <span class="n">3</span>.</span></figcaption></figure>
+          <ul class="sub"><li>Pick <b>Medium</b> <span class="n">4</span>.</li></ul>
+          <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/06-effort-medium.png" alt="Delegate Effort menu: Low (selected), Medium marked, High, Extra high, Max" loading="lazy"></div><figcaption><b>9.2</b> <span class="cap">Pick Medium <span class="n">4</span>.</span></figcaption></figure>
+          <div class="note">
+            <span class="label">Expected result</span>
+            <p>The model button under the chat box shows <b>GPT-5.6 Terra · Medium</b>.</p>
+            <figure class="pq-shot pq-shot--sm"><div class="shot"><img src="Screens/06-model-set.png" alt="Model button under the chat box: GPT-5.6 Terra, Medium" loading="lazy"></div><figcaption><b>9.3</b> <span class="cap">GPT-5.6 Terra, Medium effort.</span></figcaption></figure>
+          </div>
+          </li>
+        <li>Click <b>+ New</b> and send: <span class="tm">~45 min</span>
+          <div class="code"><div class="bar"><span>Prompt for Delegate</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>Create a cross-platform Studio test automation project named <span class="ph">&lt;ID&gt;</span>-Procure-Tests (target framework Portable, VisualBasic, output type Tests, minimum Robot version 24.10) for the 3 test cases in the Regression test set of the Test Manager project <span class="ph">&lt;ID&gt;</span>-Acme-Procure. It runs on serverless cloud robots. Do not run it.
+- Packages: use exactly these dependencies and versions, and don’t ask me for a version: UiPath.System.Activities.Runtime 26.10.1, UiPath.Testing.Activities 26.10.0, UiPath.UIAutomation.Activities.Runtime.Portable 26.10.10. Don’t add, upgrade or swap any of them.
+- Make one Studio test case for each of those 3 test cases. They all invoke one shared workflow. Don’t create new Test Manager test cases. Remove the scaffold’s sample test case and its example config entries (such as example_ApiEndpoint and example_ApplicationCredential in Config/Assets.json), so the tests need no Orchestrator assets. Each test case declares the six arguments its test data feeds, Title, Vendor, Justification, Amount, CostCenter and ExpectedRoute, and passes all six explicitly to the shared workflow.
+- Test data: read the 3 records of the Data Fabric entity <span class="phk">&lt;KEY&gt;</span>PurchaseRequests once, now, and save each one as a local test data variation file of its test case, matched by TestCaseKey. Register each file with the test-data CLI. Don’t read Data Fabric at run time, don’t bind the entity, and don’t change the records.
+- The shared workflow opens https://customersuccessamer.github.io/acme-procure-lab/acme-procure/new-request.html, fills in Title, Justification, Amount (up to 2 decimals) and Cost center from the record, selects the Vendor option whose text equals the record’s Vendor field exactly, uses the category Office supplies, keeps the default Needed by date, submits, and checks that the approval route on the confirmation page equals ExpectedRoute. If it differs, the test fails. Never change the expected values to match the app.
+- Selectors: use UiPath.UIAutomation.Activities.Runtime.Portable 26.10.10 from the Packages line. Capture them from the live app with the UI Automation CLI and the Object Repository: the Title, Vendor, Category, Justification, Amount and Cost center fields and the Submit button, then the approval route on the confirmation page. Use a fresh capture for each screen and never reuse a stale reference. Don’t hand-write selectors, and don’t use Studio’s UI, Playwright or other browser tools. This task asks you to use the browser. Submit at most one request while you capture.
+- Before packing: validate every file, build the project, and mark the 3 test cases Publishable. Check in the packed files that targetFramework is Portable, the dependency group is net8.0, minimumRobotVersion is 24.10, the payload is lib/net8.0, the dependencies are exactly the 3 packages and versions above, and that the package holds the 3 tests, the shared workflow and the 3 data files, not the sample test case, and that each test passes all six arguments to the shared workflow. If it doesn’t, close and reopen the project with the CLI, rebuild and repack.
+- Publish to the Orchestrator folder <span class="ph">&lt;ID&gt;</span>. Find the package’s test entry points with uip tm testcases list-automations, then link each Regression test case to its test. Link nothing else.
+- Finish by listing the 3 Test Manager test cases with their linked package and entry point. If a command fails, read the full error and follow the UiPath skill guidance; don’t retry blindly or switch to another tool.</pre></div>
+          <ul class="sub"><li>With Full access it works on its own, with no commands to approve.</li><li>Delegate opens the app on your screen to capture it. Leave your mouse and keyboard alone while it does.</li></ul>
+          <div class="note note--alt">
+            <span class="label">Delegate might ask you</span>
+            <p>While it builds, Delegate may stop and ask before it goes on. These questions may or may not appear. If one does, pick the option shown, then let it continue.</p>
+            <p><b>To use the browser for the selector capture:</b> click <b>Allow a one-time browser exception for selector capture</b> <span class="n">1</span>.</p>
+            <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/06-alert-browser.png" alt="Delegate asks whether it may make a one-time exception to use the browser for selector capture, with two options" loading="lazy"></div><figcaption><b>9.4</b> <span class="cap">Allow the one-time browser exception <span class="n">1</span>.</span></figcaption></figure>
+            <p><b>To pick the UI Automation package version:</b> click <b>Use the latest stable UI Automation package</b> <span class="n">1</span>.</p>
+            <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/06-alert-uia-package.png" alt="Delegate asks which UiPath.UIAutomation.Activities version to install for live selector capture, with three options: the latest stable package, a specific version, or review the options" loading="lazy"></div><figcaption><b>9.5</b> <span class="cap">Use the latest stable UI Automation package <span class="n">1</span>.</span></figcaption></figure>
+            <p><b>To pick where to publish the package:</b> select <b>Tenant Processes feed (Recommended)</b> <span class="n">1</span>, then click <b>Submit</b> <span class="n">2</span>.</p>
+            <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/06-alert-publish-feed.png" alt="Delegate asks which destination to use for the verified package because the participant folder has no package feed, with Tenant Processes feed recommended" loading="lazy"></div><figcaption><b>9.6</b> <span class="cap">Tenant Processes feed <span class="n">1</span>, then Submit <span class="n">2</span>.</span></figcaption></figure>
+            <p><b>To pick the next step:</b> if Delegate stops and offers the next part of the build as buttons, send this instead, so it finishes the rest in one go:</p>
+            <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/06-alert-next-step.png" alt="Delegate reports it is ready for the next capture step and offers three buttons for the next part of the build" loading="lazy"></div><figcaption><b>9.7</b> <span class="cap">Delegate offers the next step as buttons <span class="n">1</span>. Send the reply below instead.</span></figcaption></figure>
+            <div class="code"><div class="bar"><span>Reply to Delegate</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>Continue with the remaining steps of the build without stopping. Stop only if something blocks you.</pre></div>
+          </div>
+          <div class="note">
+            <span class="label">Expected result</span>
+            <p>Delegate reports the project built, validated and published to your folder, and the three Regression test cases linked to their tests in the package. Nothing has run.</p>
+            <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/06-build-completed.png" alt="Delegate reports Completed: project authored, three test cases validated, build succeeded, package 1.0.0 published to the folder, three Test Manager cases linked to their generated tests, no execution started" loading="lazy"></div><figcaption><b>9.8</b> <span class="cap">Built, validated and published <span class="n">1</span>, the three test cases linked <span class="n">2</span>, and your package <span class="n">3</span>.</span></figcaption></figure>
+          </div>
+          </li>
+      </ol>
+      <div class="done-row"><button class="done-btn" type="button" data-done="9" aria-pressed="false">Mark section done</button></div>
+    </article>
+
+    <!-- ============ 10 ============ -->
+    <article class="stage" id="s10" data-sec="10">
+      <div class="stage-num">10</div>
+      <div class="stage-head">
+        <p class="label">Section 10 · 6 min</p>
+        <h2>Run Regression</h2>
+        <div class="meta"><span class="where">Test Manager → Regression</span><span class="chip chip--agent">Delegate</span><span class="chip chip--you">You</span></div>
+      </div>
+      <p class="goal"><b>Goal:</b> an automated Regression run that passes: the app follows the signed policy.</p>
+      <ol class="steps">
+        <li>In Test Manager, open your project and click <b>Project Settings</b> <span class="n">1</span>.
+          <figure class="pq-shot"><div class="shot"><img src="Screens/07-tm-project-settings.png" alt="Regression test cases all automated, with Project Settings marked in the left menu" loading="lazy"></div><figcaption><b>10.1</b> <span class="cap">Project Settings <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+        <li>Click the <b>Automation</b> tab <span class="n">1</span>.
+          <figure class="pq-shot"><div class="shot"><img src="Screens/07-tm-settings-automation.png" alt="Project Settings with the Automation tab marked" loading="lazy"></div><figcaption><b>10.2</b> <span class="cap">The Automation tab <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+        <li>In <b>Default Folder</b>, pick your folder <code><span class="ph">&lt;ID&gt;</span></code> <span class="n">1</span>.
+          <ul class="sub"><li>Click <b>Save</b>.</li></ul>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/07-tm-default-folder.png" alt="Default Folder list open, with the participant folder marked" loading="lazy"></div><figcaption><b>10.3</b> <span class="cap">Pick your folder <span class="n">1</span>, then save.</span></figcaption></figure>
+          </li>
+        <li>Go to <b>Test Sets</b> <span class="n">1</span>.
+          <figure class="pq-shot"><div class="shot"><img src="Screens/07-tm-testsets-menu.png" alt="Project Settings Automation tab, with Test Sets marked in the left menu" loading="lazy"></div><figcaption><b>10.4</b> <span class="cap">Test Sets <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+        <li>Open <b>Regression</b> <span class="n">1</span>.
+          <figure class="pq-shot"><div class="shot"><img src="Screens/07-tm-testsets-list.png" alt="Test Sets list with the Regression key marked" loading="lazy"></div><figcaption><b>10.5</b> <span class="cap">Click the key of Regression <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+        <li>Click <b>Runtime settings</b> <span class="n">1</span>.
+          <figure class="pq-shot"><div class="shot"><img src="Screens/07-tm-runtime-settings.png" alt="Regression test set with the Runtime settings tab marked" loading="lazy"></div><figcaption><b>10.6</b> <span class="cap">Runtime settings <span class="n">1</span>.</span></figcaption></figure>
+        </li>
+        <li>Switch on <b>Enable live streaming</b> <span class="n">1</span>. Keep <b>Allow remote control</b> on <b>Disabled</b>.
+          <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/07-tm-live-streaming.png" alt="Runtime settings with Enable live streaming switched on and Allow remote control set to Disabled" loading="lazy"></div><figcaption><b>10.7</b> <span class="cap">Live streaming on <span class="n">1</span>.</span></figcaption></figure>
+        </li>
+        <li>Click <b>Execute</b> <span class="n">1</span> → <b>Automated</b> <span class="n">2</span>.
+          <figure class="pq-shot"><div class="shot"><img src="Screens/07-tm-execute-automated.png" alt="Regression test set with the Execute menu open and Automated marked" loading="lazy"></div><figcaption><b>10.8</b> <span class="cap">Execute <span class="n">1</span> → Automated <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+        <li>Open <b>Execution</b> <span class="n">1</span> and watch your run.
+          <ul class="sub"><li>Your three tests show <b>Running</b> <span class="n">2</span>, each on its own serverless robot.</li></ul>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/07-tm-execution-running.png" alt="Automated Regression execution with three tests running on serverless robots" loading="lazy"></div><figcaption><b>10.9</b> <span class="cap">Execution <span class="n">1</span>: the three tests running <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+      </ol>
+      <div class="note">
+        <span class="label">Expected result</span>
+        <p>All three tests pass, in about a minute in the dry run: the app gave every amount the route the policy expects, including exactly $50,000: Manager + Finance.</p>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/07-tm-execution-passed.png" alt="Automated Regression execution finished: three passed, zero failed" loading="lazy"></div><figcaption><b>10.10</b> <span class="cap">All three tests Passed <span class="n">1</span>.</span></figcaption></figure>
+      </div>
+      <div class="done-row"><button class="done-btn" type="button" data-done="10" aria-pressed="false">Mark section done</button></div>
+    </article>
+
+    <!-- ============ 11 ============ -->
+    <article class="stage" id="s11" data-sec="11">
+      <div class="stage-num">11</div>
+      <div class="stage-head">
+        <p class="label">Section 11 · 8 min</p>
+        <h2>Report the results</h2>
+        <div class="meta"><span class="where">Test Manager · Delegate</span><span class="chip chip--you">You</span><span class="chip chip--agent">Delegate</span></div>
+      </div>
+      <p class="goal"><b>Goal:</b> a report of what you tested today, two ways: built into Test Manager, and a custom one from Delegate.</p>
+      <div class="way"><span class="way-n">Way 1</span><h3>Using Test Manager</h3></div>
+      <ol class="steps">
+        <li>Open your project and click <b>Execution</b> <span class="n">1</span>.
+          <figure class="pq-shot"><div class="shot"><img src="Screens/11-tm-execution.png" alt="Test Manager Execution page with the Functional tab listing three finished autonomous runs" loading="lazy"></div><figcaption><b>11.1</b> <span class="cap">Click Execution <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+        <li>Click <b>Generate Report</b> <span class="n">1</span>, then <b>From last day</b> <span class="n">2</span>.
+          <figure class="pq-shot"><div class="shot"><img src="Screens/11-tm-generate-report.png" alt="Generate Report menu open: From selection, From last day, From last 7 days, From last 15 days, From last 30 days" loading="lazy"></div><figcaption><b>11.2</b> <span class="cap">Generate Report <span class="n">1</span>, then From last day <span class="n">2</span>.</span></figcaption></figure>
+          <div class="note">
+            <span class="label">Expected result</span>
+            <p>Test Manager says <i>Report generation is in progress</i>, and your report shows under <b>Reports</b> as <b>Processing</b> <span class="n">1</span>.</p>
+            <figure class="pq-shot"><div class="shot"><img src="Screens/11-tm-report-processing.png" alt="Reports tab with a new report marked Processing and the message Report generation is in progress" loading="lazy"></div><figcaption><b>11.3</b> <span class="cap">Your report, still processing <span class="n">1</span>.</span></figcaption></figure>
+          </div>
+          </li>
+        <li>When it’s ready, open it: click its name <span class="n">1</span>.
+          <figure class="pq-shot"><div class="shot"><img src="Screens/11-tm-report-open.png" alt="Reports tab with the finished report name marked" loading="lazy"></div><figcaption><b>11.4</b> <span class="cap">Click the report name <span class="n">1</span>.</span></figcaption></figure>
+          <div class="note">
+            <span class="label">Expected result</span>
+            <p>The report opens with an <b>Overview</b> of the day’s runs: the failure rate and how many test executions passed <span class="n">1</span>. It also covers failed test cases with recommendations, when there are any.</p>
+            <figure class="pq-shot"><div class="shot"><img src="Screens/11-tm-report.png" alt="Test Manager report: Overview with 0% failure rate in 5 test executions, 5 of 5 passed" loading="lazy"></div><figcaption><b>11.5</b> <span class="cap">The overview of the day’s runs <span class="n">1</span>.</span></figcaption></figure>
+          </div>
+          </li>
+      </ol>
+      <div class="way"><span class="way-n">Way 2</span><h3>Using Delegate</h3></div>
+      <ol class="steps">
+        <li>In your <b>Acme Procure Lab</b> project, click <b>+ New</b> and send:
+          <div class="code"><div class="bar"><span>Prompt for Delegate</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>Generate an HTML report with today’s results from the Test Manager project <span class="ph">&lt;ID&gt;</span>-Acme-Procure. I want to know which test cases have been tested and which requirements still have no test cases.</pre></div>
+          <div class="note">
+            <span class="label">Expected result</span>
+            <p>Delegate builds an HTML report and sums up the key findings: the test cases run today with their results, and the requirements that still have no test cases.</p>
+            <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/11-delegate-answer.png" alt="Delegate reply with key findings and a link to the HTML report file" loading="lazy"></div><figcaption><b>11.6</b> <span class="cap">Delegate’s summary, with the report file <span class="n">1</span>.</span></figcaption></figure>
+          </div>
+          </li>
+        <li>Click the report file <span class="n">1</span> to open it.
+          <div class="note">
+            <span class="label">Expected result</span>
+            <p>The report opens in the <b>Documents</b> tab: today’s totals, an executive summary and today’s executions.</p>
+            <figure class="pq-shot"><div class="shot"><img src="Screens/11-delegate-report.png" alt="Test Manager Results Report built by Delegate: totals, executive summary and today’s executions" loading="lazy"></div><figcaption><b>11.7</b> <span class="cap">The report Delegate built.</span></figcaption></figure>
+          </div>
+          </li>
+      </ol>
+      <div class="done-row"><button class="done-btn" type="button" data-done="11" aria-pressed="false">Mark section done</button></div>
+    </article>
+
+
+
+
+    <article class="stage last" id="s12">
+      <div class="stage-num">12</div>
+      <div class="stage-head">
+        <p class="label">Section 12</p>
+        <h2>The finished lab</h2>
+        <div class="meta"><span class="where">GitHub · Test Manager · Studio</span></div>
+      </div>
+      <p class="goal"><b>Goal:</b> stuck on a section, or want to try it or change it on your own? Download the finished lab: the Test Manager project and the Studio project built in it.</p>
+      <p><a class="dl" href="https://github.com/CustomerSuccessAmer/acme-procure-lab/raw/main/final-assets/MIGUELTESTUIPATH_miguel-test-uipath-Acme-Procure_2026_12_08_04_42_12_4264.tmh" download><span aria-hidden="true">↓</span> Test Manager project (.tmh, 15 MB)</a>
+      <a class="dl" href="https://github.com/CustomerSuccessAmer/acme-procure-lab/raw/main/final-assets/miguel-test-uipath-Procure-Tests-net8-2410.zip" download><span aria-hidden="true">↓</span> Studio project (.zip, 1.2 MB)</a></p>
+      <ul class="sub"><li><b>Test Manager project:</b> requirements, test cases and test sets. Import it into Test Manager.</li><li><b>Studio project:</b> the 3 tests, the shared workflow and the test data. Portable, net8.0, minimum Robot 24.10. Unzip it and open it in Studio.</li></ul>
+    </article>
+
+    <!-- ============ extras ============ -->
+    <section class="extras" id="extras">
+      <p class="label">Extras</p>
+      <h2>Four more to review or try later</h2>
+      <p>The facilitator shows these while section 9 runs. They stay here so you can review them or try them yourself later.</p>
+
+      <article class="stage" id="e1">
+        <div class="stage-head">
+          <p class="label">E1 · 5 min</p>
+          <h2>Execute a test case autonomously</h2>
+          <div class="meta"><span class="where">Test Manager → Test Cases → Submit a small purchase request</span><span class="chip chip--you">You</span><span class="chip chip--agent">Autopilot</span></div>
+        </div>
+        <p class="goal"><b>Goal:</b> your smoke test, run by Autopilot from its plain-English steps on a cloud robot, with no automation.</p>
+        <ol class="steps">
+          <li>In your Test Manager project, click <b>Test Cases</b> <span class="n">1</span>.
+            <figure class="pq-shot"><div class="shot"><img src="Screens/E1-tm-testcases.png" alt="Test Manager project with Test Cases selected in the left menu and the list of four test cases" loading="lazy"></div><figcaption><b>E1.1</b> <span class="cap">Click Test Cases <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+          <li>Open <b>Submit a small purchase request</b>: click its key <span class="n">1</span>.
+            <figure class="pq-shot"><div class="shot"><img src="Screens/E1-open-smoke.png" alt="Test Cases list with the key of Submit a small purchase request marked" loading="lazy"></div><figcaption><b>E1.2</b> <span class="cap">Click the key of Submit a small purchase request <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+          <li>Click <b>Execute</b> <span class="n">1</span>, then <b>Autonomously</b> <span class="n">2</span>.
+            <figure class="pq-shot"><div class="shot"><img src="Screens/E1-execute-autonomously.png" alt="The test case page with the Execute menu open: Manually, Automated and Autonomously" loading="lazy"></div><figcaption><b>E1.3</b> <span class="cap">Execute <span class="n">1</span>, then Autonomously <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+          <li>Paste the app address into <b>Url</b> <span class="n">1</span>, switch on <b>Enable live streaming</b> <span class="n">2</span>, and click <b>Next</b> at the bottom right.
+            <ul class="sub"><li>Keep the model.</li></ul>
+            <div class="code"><div class="bar"><span>App URL</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>https://customersuccessamer.github.io/acme-procure-lab/acme-procure/new-request.html</pre></div>
+            <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/E1-run-autonomously.png" alt="Run test autonomously panel with the Url field filled in and Enable live streaming switched on" loading="lazy"></div><figcaption><b>E1.4</b> <span class="cap">The app address in Url <span class="n">1</span> and live streaming on <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+          <li>Select your folder <code><span class="ph">&lt;ID&gt;</span></code> and the runtime type <b>Cloud - Serverless Testing</b>, then click <b>Run</b>.
+          <div class="note">
+            <span class="label">Expected result</span>
+            <p>The panel shows <b>Running checks</b>: the package uploaded, the process created and the job triggered. Click <b>live</b> <span class="n">1</span>: a new tab opens where you watch Autopilot run the test in the app, step by step.</p>
+            <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/E1-running-checks.png" alt="Run test autonomously panel showing Running checks: package uploaded, process created, job triggered, and the live button" loading="lazy"></div><figcaption><b>E1.5</b> <span class="cap">The first checks are green. Click live <span class="n">1</span>.</span></figcaption></figure>
+            <figure class="pq-shot"><div class="shot"><img src="Screens/E1-live-stream.png" alt="Live streaming tab: Autopilot on the Acme Procure New request form with the vendor list open, amount 1200 and cost center CC-1234 filled in" loading="lazy"></div><figcaption><b>E1.6</b> <span class="cap">The live tab: Autopilot filling in the New request form on the cloud robot.</span></figcaption></figure>
+          </div>
+          </li>
+          <li>When the last check is green, click <b>View test case result</b> <span class="n">1</span>.
+            <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/E1-run-finished.png" alt="Run test autonomously panel with every check green, the four test steps listed, and the link View test case result" loading="lazy"></div><figcaption><b>E1.7</b> <span class="cap">All checks green. Click View test case result <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+        </ol>
+        <div class="note">
+          <span class="label">Expected result</span>
+          <p>The result opens in <b>Execution</b>: the test <b>Passed</b> <span class="n">1</span>, type Autonomous, and each of its four steps passed <span class="n">2</span>, with its description and expected behaviour. No automation ran: Autopilot followed the plain-English steps.</p>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/E1-result.png" alt="Test Manager execution result for Submit a small purchase request: Result Passed, type Autonomous, and four steps all Passed" loading="lazy"></div><figcaption><b>E1.8</b> <span class="cap">The test passed <span class="n">1</span>, and so did each step <span class="n">2</span>.</span></figcaption></figure>
+        </div>
+      </article>
+
+      <article class="stage" id="e2">
+        <div class="stage-head">
+          <p class="label">E2 · 15 min</p>
+          <h2>Run Regression Autonomously</h2>
+          <div class="meta"><span class="where">Test Manager → Test Sets → Regression</span><span class="chip chip--you">You</span><span class="chip chip--agent">Autopilot</span></div>
+        </div>
+        <p class="goal"><b>Goal:</b> the same Regression set, run by Autopilot from the plain-English steps, with no automation.</p>
+        <ol class="steps">
+          <li>In your Test Manager project, click <b>Project Settings</b> <span class="n">1</span>.
+            <figure class="pq-shot"><div class="shot"><img src="Screens/E2-project-settings.png" alt="Test Manager with Project Settings selected in the left menu" loading="lazy"></div><figcaption><b>E2.1</b> <span class="cap">Click Project Settings <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+          <li>Click <b>Automation</b> <span class="n">1</span>, open <b>Default Folder</b> <span class="n">2</span> and select your folder <code><span class="ph">&lt;ID&gt;</span></code> <span class="n">3</span>.
+            <figure class="pq-shot"><div class="shot"><img src="Screens/E2-default-folder.png" alt="Project Settings, Automation tab, with the Default Folder list open and the participant folder marked" loading="lazy"></div><figcaption><b>E2.2</b> <span class="cap">Automation <span class="n">1</span>, Default Folder <span class="n">2</span>, your folder <span class="n">3</span>.</span></figcaption></figure>
+          </li>
+          <li>Click <b>Test Sets</b> <span class="n">1</span> and open <b>Regression</b>: click its key <span class="n">2</span>.
+            <figure class="pq-shot"><div class="shot"><img src="Screens/E2-testsets.png" alt="Test Sets list with the key of the Regression test set marked" loading="lazy"></div><figcaption><b>E2.3</b> <span class="cap">Test Sets <span class="n">1</span>, then the key of Regression <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+          <li>Click <b>Execute</b> <span class="n">1</span>, then <b>Autonomously</b> <span class="n">2</span>.
+            <figure class="pq-shot"><div class="shot"><img src="Screens/E2-execute-autonomously.png" alt="Regression test set page with the Execute menu open: Manually, Automated, Autonomously, Create Schedule and Create Pending Execution" loading="lazy"></div><figcaption><b>E2.4</b> <span class="cap">Execute <span class="n">1</span>, then Autonomously <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+          <li>If the panel says the test cases don’t have URLs <span class="n">1</span>, add the app address to each one.
+            <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/E2-no-url.png" alt="Execute test set autonomously panel: no test cases are eligible, and three test cases do not have URLs defined" loading="lazy"></div><figcaption><b>E2.5</b> <span class="cap">No test case is eligible: three have no URL <span class="n">1</span>.</span></figcaption></figure>
+            <div class="note note--alt">
+              <span class="label">For each test case listed</span>
+              <p><b>1.</b> Open the test case. Each name in the panel links to it.</p>
+              <figure class="pq-shot"><div class="shot"><img src="Screens/E2-testcase-open.png" alt="A boundary test case open in Test Manager on its Overview tab" loading="lazy"></div><figcaption><b>E2.6</b> <span class="cap">The test case opens on its Overview tab.</span></figcaption></figure>
+              <p><b>2.</b> Click <b>Manual Steps</b> <span class="n">1</span>.</p>
+              <figure class="pq-shot"><div class="shot"><img src="Screens/E2-manual-steps.png" alt="Test case page with the Manual Steps tab selected" loading="lazy"></div><figcaption><b>E2.7</b> <span class="cap">Click Manual Steps <span class="n">1</span>.</span></figcaption></figure>
+              <p><b>3.</b> Click <b>URL</b> <span class="n">1</span> to open the field.</p>
+              <figure class="pq-shot"><div class="shot"><img src="Screens/E2-url-row.png" alt="Manual Steps tab with the collapsed URL row, marked optional and only required for autonomous web execution" loading="lazy"></div><figcaption><b>E2.8</b> <span class="cap">Click URL <span class="n">1</span>.</span></figcaption></figure>
+              <p><b>4.</b> Paste the app address <span class="n">1</span>.</p>
+              <div class="code"><div class="bar"><span>App URL</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>https://customersuccessamer.github.io/acme-procure-lab/acme-procure/new-request.html</pre></div>
+              <figure class="pq-shot"><div class="shot"><img src="Screens/E2-url-filled.png" alt="The URL field open with the Acme Procure New request address filled in" loading="lazy"></div><figcaption><b>E2.9</b> <span class="cap">The app address in URL <span class="n">1</span>.</span></figcaption></figure>
+            </div>
+          </li>
+          <li>Once all three have their URL, repeat steps 3 and 4.
+            <ul class="sub"><li>The panel now says <b>3 of 3 test cases are eligible</b> <span class="n">1</span>.</li><li>Keep the model and click <b>Execute</b> at the bottom right <span class="n">2</span>.</li><li>It uses your default folder from step 2 and the runtime set in <b>Configure Automation</b>. Keep it on Cloud - Serverless Testing.</li></ul>
+            <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/E2-eligible.png" alt="Execute test set autonomously panel: 3 of 3 test cases are eligible for autonomous execution" loading="lazy"></div><figcaption><b>E2.10</b> <span class="cap">All three are eligible <span class="n">1</span>.</span></figcaption></figure>
+            <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/E2-execute.png" alt="The bottom of the Execute test set autonomously panel with the Cancel and Execute buttons" loading="lazy"></div><figcaption><b>E2.11</b> <span class="cap">Click Execute <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+          <li>The panel shows <b>Running checks</b>. When they are green, click <b>View execution</b> <span class="n">1</span>.
+            <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/E2-view-execution.png" alt="Running checks: execution created, job triggered and jobs dispatched, with the View execution link" loading="lazy"></div><figcaption><b>E2.12</b> <span class="cap">Click View execution <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+          <li>The execution opens. The three tests run at the same time, each on its own cloud robot.
+            <ul class="sub"><li>The summary shows <b>Running</b> <span class="n">1</span>, and each test shows <b>Running</b> <span class="n">2</span>.</li><li>It takes a few minutes. The page updates on its own.</li></ul>
+            <figure class="pq-shot"><div class="shot"><img src="Screens/E2-running.png" alt="Regression execution page while it runs: status Running, 0 passed, 0 failed, 3 not executed, and three tests with status Running" loading="lazy"></div><figcaption><b>E2.13</b> <span class="cap">Running <span class="n">1</span>, each test running <span class="n">2</span>.</span></figcaption></figure>
+            <div class="note">
+              <span class="label">Expected result</span>
+              <p>When it finishes, the summary shows <b>Finished</b> with the passed and failed counts <span class="n">1</span>, and each test shows its result <span class="n">2</span>.</p>
+              <figure class="pq-shot"><div class="shot"><img src="Screens/E2-finished.png" alt="Regression execution finished: 2 passed, 1 failed, 0 not executed, and the Result column for the three tests" loading="lazy"></div><figcaption><b>E2.14</b> <span class="cap">Finished, with the counts <span class="n">1</span> and each test’s result <span class="n">2</span>.</span></figcaption></figure>
+            </div>
+          </li>
+          <li>Open one result: click its key <span class="n">1</span>.
+            <figure class="pq-shot"><div class="shot"><img src="Screens/E2-open-result.png" alt="Execution results list with the key of one test result marked" loading="lazy"></div><figcaption><b>E2.15</b> <span class="cap">Click the key of a result <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+        </ol>
+        <div class="note">
+          <span class="label">Expected result</span>
+          <p>The result shows whether the test <b>Passed</b> <span class="n">1</span>, and every step with its result and the <b>Tester comment</b> Autopilot wrote <span class="n">2</span>: what it saw on the screen. Each step also has an <b>Attachment</b>. If a test failed, read its steps before you call it a bug: the problem can be in how the test is written, not in the app.</p>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/E2-result-detail.png" alt="One autonomous test result: Passed, type Autonomous, and thirteen steps all passed, each with a tester comment and an attachment" loading="lazy"></div><figcaption><b>E2.16</b> <span class="cap">The test passed <span class="n">1</span>; each step has Autopilot’s comment <span class="n">2</span>.</span></figcaption></figure>
+        </div>
+</article>
+
+      <article class="stage" id="e3">
+        <div class="stage-head">
+          <p class="label">E3 · 15 min</p>
+          <h2>Let Autopilot explore the app on its own</h2>
+          <div class="meta"><span class="where">Test Manager → Requirements → Request Status and History → Autonomous Exploration</span><span class="chip chip--you">You</span><span class="chip chip--agent">Autopilot</span></div>
+        </div>
+        <p class="goal"><b>Goal:</b> Autopilot tests a requirement in the live app without any test cases, and you judge what it reports.</p>
+        <ol class="steps">
+          <li>Click <b>Requirements</b> <span class="n">1</span> and open <b>Request Status and History</b>: click its key <span class="n">2</span>.
+            <figure class="pq-shot"><div class="shot"><img src="Screens/E3-requirements.png" alt="Requirements list with the key of Request Status and History marked" loading="lazy"></div><figcaption><b>E3.1</b> <span class="cap">Requirements <span class="n">1</span>, then the key of Request Status and History <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+          <li>Click <b>Autonomous Exploration</b> <span class="n">1</span>.
+            <figure class="pq-shot"><div class="shot"><img src="Screens/E3-autonomous-exploration.png" alt="The Request Status and History requirement page with the Autonomous Exploration button at the top right" loading="lazy"></div><figcaption><b>E3.2</b> <span class="cap">Click Autonomous Exploration <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+          <li>Paste the app address into <b>Test URL</b> <span class="n">1</span>, set <b>Timebox (minutes)</b> to <code>15</code> <span class="n">2</span>, switch on <b>Enable live streaming</b> <span class="n">3</span>, and click <b>Next</b> at the bottom right.
+            <ul class="sub"><li>Leave the prompt empty and keep the model.</li></ul>
+            <div class="code"><div class="bar"><span>Test URL</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>https://customersuccessamer.github.io/acme-procure-lab/acme-procure/new-request.html</pre></div>
+            <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/E3-form.png" alt="Autonomous Exploration form with the Test URL filled in, Timebox 15 and Enable live streaming switched on" loading="lazy"></div><figcaption><b>E3.3</b> <span class="cap">Test URL <span class="n">1</span>, Timebox 15 <span class="n">2</span>, live streaming on <span class="n">3</span>.</span></figcaption></figure>
+          </li>
+          <li>Select your folder <code><span class="ph">&lt;ID&gt;</span></code> <span class="n">1</span> and the runtime type <b>Cloud - Serverless Testing</b>, then click <b>Start Autonomous Exploration</b> at the bottom right.
+            <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/E3-folder.png" alt="Autonomous Exploration second page with the participant folder selected and Runtime type Cloud - Serverless Testing" loading="lazy"></div><figcaption><b>E3.4</b> <span class="cap">Your folder <span class="n">1</span>, and Cloud - Serverless Testing under it.</span></figcaption></figure>
+            <div class="note">
+              <span class="label">Expected result</span>
+              <p>The live stream opens, and Autopilot starts exploring the app by itself.</p>
+              <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/E3-live.png" alt="Autonomous exploration panel: Exploring the app with minutes left, Pause, Stop and Guide buttons, the live stream of the New request form, and the robot logs" loading="lazy"></div><figcaption><b>E3.5</b> <span class="cap">Autopilot exploring the app, live.</span></figcaption></figure>
+              <p>Click <b>Scenarios</b> <span class="n">1</span>: Autopilot wrote these from the requirement, and it tests them one by one.</p>
+              <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/E3-scenarios.png" alt="Scenarios tab: View request status running, View request history and Status and history remain consistent pending" loading="lazy"></div><figcaption><b>E3.6</b> <span class="cap">The scenarios Autopilot wrote from the requirement <span class="n">1</span>.</span></figcaption></figure>
+            </div>
+          </li>
+          <li>When it says <b>Completed</b> <span class="n">1</span> and every scenario is done <span class="n">2</span>, click <b>Show Report</b> at the bottom.
+            <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/E3-completed.png" alt="Autonomous exploration Completed, the live stream ended, and three scenarios all Completed" loading="lazy"></div><figcaption><b>E3.7</b> <span class="cap">Completed <span class="n">1</span>, and all scenarios done <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+        </ol>
+        <div class="note">
+          <span class="label">Expected result</span>
+          <p>The report opens in <b>Execution</b>: the status <b>Finished</b> <span class="n">1</span>, and each scenario with what Autopilot checked and its findings <span class="n">2</span>. Open each finding and check it in the app yourself before you trust it.</p>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/E3-report.png" alt="Autonomous Exploration report for Request Status and History: Finished, and three scenarios with their findings" loading="lazy"></div><figcaption><b>E3.8</b> <span class="cap">Finished <span class="n">1</span>, and what Autopilot found for each scenario <span class="n">2</span>.</span></figcaption></figure>
+        </div>
+      </article>
+      <article class="stage" id="e4">
+        <div class="stage-head">
+          <p class="label">E4 · 10 min</p>
+          <h2>When the app changes</h2>
+          <div class="meta"><span class="where">Test Manager → Test Sets → Regression → Runtime settings</span><span class="chip chip--you">You</span><span class="chip chip--agent">Healing Agent</span></div>
+        </div>
+        <p class="goal"><b>Goal:</b> Healing Agent switched on for Regression, so your tests keep running when the app’s screens change.</p>
+        <div class="note note--alt">
+          <span class="label">Two versions of the app</span>
+          <p>For this demo there are two copies of Acme Procure, each on its own URL. The approval rules are the same in both; only the form’s look changes.</p>
+          <div class="code"><div class="bar"><span>Release 2.3, the copy your tests use</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>https://customersuccessamer.github.io/acme-procure-lab/acme-procure/new-request.html</pre></div>
+          <div class="code"><div class="bar"><span>Release 2.4, the new look</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>https://customersuccessamer.github.io/acme-procure-lab/acme-procure-demo/new-request.html</pre></div>
+          <p>What changes in 2.4:</p>
+          <ul class="sub">
+            <li>The <b>Submit</b> button now says <b>Send for approval</b>.</li>
+            <li>It moved from the bottom of the form to the top.</li>
+            <li>It has new internal attributes, so a selector built on 2.3 no longer finds it.</li>
+          </ul>
+          <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/E4-release-2.3.png" alt="Acme Procure release 2.3 New purchase request form with the Submit button marked at the bottom" loading="lazy"></div><figcaption><b>E4.1</b> <span class="cap">Release 2.3: Submit at the bottom <span class="n">1</span>.</span></figcaption></figure>
+          <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/E4-release-2.4.png" alt="Acme Procure release 2.4 New purchase request form with the Send for approval button marked at the top" loading="lazy"></div><figcaption><b>E4.2</b> <span class="cap">Release 2.4: Send for approval at the top <span class="n">1</span>.</span></figcaption></figure>
+          <p>Your tests still look for the old button, so a scripted run against 2.4 would fail. With Healing Agent on, the run finds the new button at run time and keeps going. It tells you what it fixed and how, and you decide whether to keep the fix.</p>
+          <p><b>To try it yourself,</b> point your tests at the 2.4 URL: change the URL in the project’s shared workflow, or store the URL in an Orchestrator asset that the workflow reads at run time, and switch the asset’s value between the two URLs.</p>
+          <p>You can also ask Delegate to do it. In your <b>Acme Procure Lab</b> project, click <b>+ New</b> and send:</p>
+          <div class="code"><div class="bar"><span>Prompt for Delegate</span><button class="btn" data-copy type="button">Copy</button></div>
+<pre>In the Studio test automation project <span class="ph">&lt;ID&gt;</span>-Procure-Tests, make the app URL dynamic. Create a Text asset named AcmeProcureUrl in the Orchestrator folder <span class="ph">&lt;ID&gt;</span> with the value https://customersuccessamer.github.io/acme-procure-lab/acme-procure-demo/new-request.html, and change the shared workflow to read the URL from that asset at run time instead of the hard-coded one. Don’t ask me for a version, and don’t run the tests.
+- Keep everything else as it is: the same packages and versions, the selectors, the test data and the expected values.
+- Build the package: validate every file, build the project, raise the package version and pack.
+- Deploy it: publish the new version to the Orchestrator folder <span class="ph">&lt;ID&gt;</span>.
+- Relink the test cases: find the new package’s test entry points with uip tm testcases list-automations, then link each of the 3 Regression test cases of the Test Manager project <span class="ph">&lt;ID&gt;</span>-Acme-Procure to its test in the new version. Link nothing else.
+- Finish by listing the 3 Test Manager test cases with their linked package version and entry point.</pre></div>
+          <p>To go back to release 2.3, change the asset’s value in Orchestrator to the 2.3 URL. No rebuild needed.</p>
+        </div>
+        <ol class="steps">
+          <li>Click <b>Test Sets</b> <span class="n">1</span> and open <b>Regression</b>: click its key <span class="n">2</span>.
+            <figure class="pq-shot"><div class="shot"><img src="Screens/E4-testsets.png" alt="Test Sets list with Test Sets marked in the menu and the key of Regression marked" loading="lazy"></div><figcaption><b>E4.3</b> <span class="cap">Test Sets <span class="n">1</span>, then the key of Regression <span class="n">2</span>.</span></figcaption></figure>
+          </li>
+          <li>Click <b>Runtime settings</b> <span class="n">1</span>.
+            <figure class="pq-shot"><div class="shot"><img src="Screens/E4-runtime-settings.png" alt="Regression test set with the Runtime settings tab marked" loading="lazy"></div><figcaption><b>E4.4</b> <span class="cap">Click Runtime settings <span class="n">1</span>.</span></figcaption></figure>
+          </li>
+          <li>Switch on <b>Enable live streaming</b> <span class="n">1</span> and <b>Enable healing agent</b>, with <b>Enable healing agent self-healing</b> checked <span class="n">2</span>. Click <b>Save</b> <span class="n">3</span>.
+            <ul class="sub"><li><b>Healing agent</b> gives recommendations and suggestions to fix UI automation issues in automated test runs.</li><li><b>Self-healing</b> lets it fix them by itself when it finds an issue during a run.</li></ul>
+            <figure class="pq-shot pq-shot--md"><div class="shot"><img src="Screens/E4-healing-agent.png" alt="Runtime settings: Enable live streaming on with remote control disabled, Enable healing agent on with self-healing checked, and the Save button" loading="lazy"></div><figcaption><b>E4.5</b> <span class="cap">Live streaming <span class="n">1</span>, healing agent and self-healing <span class="n">2</span>, then Save <span class="n">3</span>.</span></figcaption></figure>
+            <figure class="pq-shot pq-shot--sm"><div class="shot"><img src="Screens/E4-tip-healing.png" alt="Tooltip for Enable healing agent: recommendations and suggestions on how to fix UI automation issues on running automated test runs, with an option to self-heal" loading="lazy"></div><figcaption><b>E4.6</b> <span class="cap">The tooltip for Enable healing agent.</span></figcaption></figure>
+            <figure class="pq-shot pq-shot--sm"><div class="shot"><img src="Screens/E4-tip-self-healing.png" alt="Tooltip for Enable healing agent self-healing: self-heal when issues are detected on running automated test runs" loading="lazy"></div><figcaption><b>E4.7</b> <span class="cap">The tooltip for self-healing.</span></figcaption></figure>
+          </li>
+        </ol>
+        <div class="note">
+          <span class="label">When Healing Agent heals a test</span>
+          <p>Whenever Healing Agent steps in and prevents a failure, open that test’s result and click <b>Healing Logs</b> <span class="n">1</span> to see the details <span class="n">2</span>: the affected activity, what went wrong and the new target it used.</p>
+          <figure class="pq-shot"><div class="shot"><img src="Screens/E4-healing-logs.png" alt="Passed test result with the Healing Logs tab open: the affected activity Submit purchase request, the details that the target element could not be found and a new one was generated, and the suggested new target with the old and new selectors" loading="lazy"></div><figcaption><b>E4.8</b> <span class="cap">Healing Logs <span class="n">1</span> with the details of the fix <span class="n">2</span>.</span></figcaption></figure>
+        </div>
+        <div class="note note--why"><span class="label">Why it matters</span><p>A redesign breaks scripted tests all the time. Healing Agent keeps them running, and you still decide whether the fix is right.</p></div>
+      </article>
+    </section>
+
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="foot-in">
+    <span class="small muted">Agentic Testing lab · Draft v2 · 2026-11-23</span>
+    <span class="spacer"></span>
+    <span class="pixel" aria-hidden="true"></span>
+  </div>
+</footer>
+
+<dialog class="iddlg" id="idDialog" aria-labelledby="idDlgTitle">
+  <form class="iddlg-in" method="dialog" id="idForm" novalidate>
+    <p class="label">Welcome to the lab</p>
+    <h2 id="idDlgTitle">First, let’s make this guide yours</h2>
+    <p>Type the email you use for UiPath. We turn it into your personal lab ID and fill it in everywhere you need it, so everything you build today stays yours. For example, jbrown@contoso.com becomes <b>jbrown-contoso</b>.</p>
+    <label for="idEmail">Your work email</label>
+    <input id="idEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@company.com" required>
+    <p class="preview" id="idPreview" aria-live="polite">Your lab ID will show here.</p>
+    <div class="iddlg-actions">
+      <button class="primary" type="submit" id="idSave" disabled>Start the lab</button>
+      <button class="skip" type="button" id="idCancel" hidden>Keep my current ID</button>
+    </div>
+    <p class="fine">We only keep your lab ID, on this computer. You can change it later at the top of the guide.</p>
+  </form>
+</dialog>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Enlarged screenshot"><img alt=""></div>
+
+<script>
+(function(){
+  // Every link that leaves the guide opens in a new tab, so the guide stays open.
+  document.querySelectorAll('a[href]').forEach(function(a){
+    if (a.getAttribute('href').charAt(0) === '#') return;
+    a.target = '_blank'; a.rel = 'noopener noreferrer';
+  });
+
+  var IDKEY = 'tc-agentic-lab-id';
+  function toId(email){
+    var m = String(email || '').trim().toLowerCase().match(/^([^@\s]+)@([^@\s]+\.[^@\s]+)$/);
+    if (!m) return '';
+    var parts = m[2].split('.'); parts.pop();
+    return (m[1] + '-' + parts.join('-')).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+  function applyId(id){
+    document.querySelectorAll('.ph').forEach(function(el){ el.textContent = id || '<ID>'; });
+    document.querySelectorAll('.phk').forEach(function(el){ el.textContent = id ? id.toUpperCase().replace(/[^A-Z0-9]/g, '') : '<KEY>'; });
+    var out = document.getElementById('idOut'), wrap = document.getElementById('idOutWrap');
+    if (out) out.textContent = id || 'not set yet';
+    if (wrap) wrap.classList.toggle('is-set', !!id);
+  }
+  var savedId = '';
+  try { savedId = localStorage.getItem(IDKEY) || ''; } catch (e) {}
+  applyId(savedId);
+
+  var dlg = document.getElementById('idDialog'), idInput = document.getElementById('idEmail'),
+      idPrev = document.getElementById('idPreview'), idSave = document.getElementById('idSave');
+  var currentId = savedId, idCancel = document.getElementById('idCancel');
+  function openIdDialog(){
+    if (!dlg) return;
+    idInput.value = ''; idSave.disabled = true;
+    idPrev.textContent = 'Your lab ID will show here.'; idPrev.classList.remove('bad');
+    idCancel.hidden = !currentId;
+    idSave.textContent = currentId ? 'Save my new ID' : 'Start the lab';
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    setTimeout(function(){ idInput.focus(); }, 50);
+  }
+  function closeIdDialog(){ if (dlg.open && typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open'); }
+  if (dlg) {
+    // No ID yet: Esc can't close the pop-up.
+    dlg.addEventListener('cancel', function(e){ if (!currentId) e.preventDefault(); });
+    dlg.addEventListener('close', function(){ if (!currentId) setTimeout(openIdDialog, 0); });
+    idInput.addEventListener('input', function(){
+      var v = idInput.value.trim(), id = toId(v);
+      idSave.disabled = !id;
+      idPrev.classList.toggle('bad', !!v && !id);
+      if (id) { idPrev.innerHTML = 'Your lab ID: <code></code>'; idPrev.querySelector('code').textContent = id; }
+      else idPrev.textContent = v ? 'Keep typing: we need the full email, like name@company.com.' : 'Your lab ID will show here.';
+    });
+    document.getElementById('idForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      var id = toId(idInput.value); if (!id) return;
+      try { localStorage.setItem(IDKEY, id); } catch (err) {}
+      currentId = id; applyId(id); closeIdDialog();
+    });
+    idCancel.addEventListener('click', closeIdDialog);
+    var chg = document.getElementById('idChange'); if (chg) chg.addEventListener('click', openIdDialog);
+    if (!savedId) openIdDialog();
+  }
+
+  var KEY = 'tc-agentic-lab-v7', TOTAL = 11, done = {};
+  try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { done = {}; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+  function render(){
+    var n = 0;
+    document.querySelectorAll('[data-done]').forEach(function(b){
+      var k = b.getAttribute('data-done'), on = !!done[k];
+      if (on) n++;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.textContent = on ? 'Done ✓' : 'Mark section done';
+      var st = document.getElementById('s' + k); if (st) st.classList.toggle('is-done', on);
+      var t = document.querySelector('.toc a[data-sec="' + k + '"]'); if (t) t.classList.toggle('done', on);
+    });
+    document.getElementById('ptext').textContent = n + ' of ' + TOTAL + ' done';
+    document.getElementById('pbar').style.width = (n / TOTAL * 100) + '%';
+  }
+  document.querySelectorAll('[data-done]').forEach(function(b){
+    b.addEventListener('click', function(){ var k = b.getAttribute('data-done'); done[k] = !done[k]; save(); render(); });
+  });
+  render();
+
+  var links = [].slice.call(document.querySelectorAll('[data-toc]'));
+  var targets = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  var crumb = document.getElementById('crumb');
+  if ('IntersectionObserver' in window && targets.length) {
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (!e.isIntersecting) return;
+        var id = '#' + e.target.id;
+        links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === id); });
+        var h = e.target.querySelector('h2'); if (h && crumb) crumb.textContent = h.textContent.trim();
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    targets.forEach(function(s){ obs.observe(s); });
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var txt = btn.closest('.code').querySelector('pre').innerText;
+      function ok(){ btn.textContent = 'Copied'; btn.classList.add('ok'); setTimeout(function(){ btn.textContent = 'Copy'; btn.classList.remove('ok'); }, 1500); }
+      function fallback(){
+        var pre = btn.closest('.code').querySelector('pre'), r = document.createRange(), s = window.getSelection();
+        r.selectNodeContents(pre); s.removeAllRanges(); s.addRange(r);
+        try { if (document.execCommand('copy')) { ok(); return; } } catch (e) {}
+        btn.textContent = 'Selected: press Ctrl+C';
+        setTimeout(function(){ btn.textContent = 'Copy'; }, 2500);
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fallback);
+        else fallback();
+      } catch (e) { fallback(); }
+    });
+  });
+
+  var lb = document.getElementById('lightbox'), lbImg = lb.querySelector('img');
+  document.querySelectorAll('.shot img').forEach(function(img){
+    img.addEventListener('click', function(){ lbImg.src = img.src; lbImg.alt = img.alt; lb.classList.add('open'); });
+  });
+  lb.addEventListener('click', function(){ lb.classList.remove('open'); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') lb.classList.remove('open'); });
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 # Publishes Acme Procure to GitHub Pages.
 #   /acme-procure/       participants' copy, always branch release/2.3
 #   /acme-procure-demo/  facilitator's copy, the release picked below (none = not published)
+#   /guide/              the participants' lab guide, from main
 # Switch the facilitator's copy: Actions > Deploy Pages > Run workflow > demo_release,
 # or: gh workflow run deploy-pages.yml -f demo_release=2.4
 name: Deploy Pages
@@ -44,6 +45,7 @@ jobs:
         run: |
           mkdir -p _site/acme-procure
           cp site-index.html _site/index.html
+          cp -r guide _site/guide
           rsync -a --exclude .git _src/participants/ _site/acme-procure/
           if [ -d _src/demo ]; then mkdir -p _site/acme-procure-demo && rsync -a --exclude .git _src/demo/ _site/acme-procure-demo/; fi
           echo "Participants: release 2.3 · Facilitator: release ${{ inputs.demo_release }}" >> "$GITHUB_STEP_SUMMARY"
