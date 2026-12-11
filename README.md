@@ -8,7 +8,7 @@ A fictional purchase request and approval web app, used in a hands-on agentic te
 | --- | --- |
 | [Lab guide](https://customersuccessamer.github.io/acme-procure-lab/guide/) | The participants' step-by-step guide, from `main` |
 | [Acme Procure](https://customersuccessamer.github.io/acme-procure-lab/acme-procure/) | The app participants test: always `release/2.3` |
-| [Acme Procure, facilitator copy](https://customersuccessamer.github.io/acme-procure-lab/acme-procure-demo/) | The release picked when the workflow runs, for the finale; `none` leaves it unpublished |
+| [Acme Procure, dynamic app](https://customersuccessamer.github.io/acme-procure-lab/acme-procure-demo/) | The facilitator's copy for the finale. It serves release 2.3 or 2.4, whichever was picked last; see [Switching the dynamic app's release](#switching-the-dynamic-apps-release) |
 
 ## Branches
 
@@ -39,12 +39,24 @@ The finished lab, for anyone who gets stuck or wants to try it or change it on t
 | [Test Manager project (.tmh)](https://github.com/CustomerSuccessAmer/acme-procure-lab/raw/main/final-assets/MIGUELTESTUIPATH_miguel-test-uipath-Acme-Procure_2026_12_08_04_42_12_4264.tmh) | Test Manager project export: requirements, test cases and test sets. Import it into Test Manager |
 | [Studio project (.zip)](https://github.com/CustomerSuccessAmer/acme-procure-lab/raw/main/final-assets/miguel-test-uipath-Procure-Tests-net8-2410.zip) | The Studio test automation project: Portable, net8.0, minimum Robot 24.10. Unzip and open it in Studio |
 
-## Switching the facilitator's copy
+## Switching the dynamic app's release
 
-Actions → **Deploy Pages** → **Run workflow** → `demo_release` = 2.3 or 2.4. From a terminal:
+The dynamic app changes release only when the **Deploy Pages** workflow runs. The participants' app and the lab guide are redeployed too, but they don't change.
+
+1. Open [Actions → Deploy Pages](https://github.com/CustomerSuccessAmer/acme-procure-lab/actions/workflows/deploy-pages.yml).
+2. Click **Run workflow**, keep branch `main`, and set `demo_release`:
+   - `2.3`: the same app the participants have.
+   - `2.4`: the next release, with the **Send for approval** button.
+   - `none`: takes the dynamic app offline.
+3. Click **Run workflow**. The site updates about a minute later; reload the page to see it.
+
+From a terminal:
 
 ```
+gh workflow run deploy-pages.yml -R CustomerSuccessAmer/acme-procure-lab -f demo_release=2.3
 gh workflow run deploy-pages.yml -R CustomerSuccessAmer/acme-procure-lab -f demo_release=2.4
 ```
+
+Every run of the workflow sets the release, so always pick the one you want. The default, `none`, takes the dynamic app offline.
 
 The app is generated from the lab's source kit; edit it there, not here.
