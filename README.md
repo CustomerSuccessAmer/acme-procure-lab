@@ -2,20 +2,21 @@
 
 A fictional purchase request and approval web app, used in a hands-on agentic testing lab. All data is synthetic. Static HTML and JavaScript, no server; state is kept in the browser.
 
+## Sites
+
+| Site | What it is |
+| --- | --- |
+| [Lab guide](https://customersuccessamer.github.io/acme-procure-lab/guide/) | The participants' step-by-step guide, from `main` |
+| [Acme Procure](https://customersuccessamer.github.io/acme-procure-lab/acme-procure/) | The app participants test: always `release/2.3` |
+| [Acme Procure, facilitator copy](https://customersuccessamer.github.io/acme-procure-lab/acme-procure-demo/) | The release picked when the workflow runs, for the finale; `none` leaves it unpublished |
+
 ## Branches
 
 | Branch | What it is |
 | --- | --- |
-| `main` | This README, the landing page, the Pages workflow and the participants' source kit |
+| `main` | This README, the landing page, the lab guide, the Pages workflow, the source kit and the final assets |
 | `release/2.3` | The app, release 2.3 |
 | `release/2.4` | Release 2.4: only the submit button changes (**Send for approval**, id `sendForApproval`, in the form header) and the release label. For the facilitator's finale |
-
-## Sites
-
-| Path | Release |
-| --- | --- |
-| `/acme-procure/` | Always `release/2.3` (participants) |
-| `/acme-procure-demo/` | The release picked when the workflow runs (facilitator); `none` leaves it unpublished |
 
 ## Source kit
 
